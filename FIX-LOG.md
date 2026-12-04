@@ -9,6 +9,17 @@ To add a fix, copy the template at the bottom and fill it in under the right ver
 
 ---
 
+## Version 7: hero section on My bags
+**Published:** 4 Dec 2026, 5:50 pm
+
+| # | Problem | Fix | Where |
+|---|---|---|---|
+| 21 | The button said "Document a bag", which sounds less personal. | Renamed it "Document my bag". The form it opens has the same title. | My bags, Document my bag |
+| 22 | Nothing on the home page drew people to the main action. | Added a hero section at the top: the headline "Photograph your bag before you check it in", one line on why it matters, the "Document my bag" button and the team's suitcase illustration (`hero.webp`). Clicking the suitcases also opens the form. On phones the picture sits on top and the button fills the width. | My bags |
+| 23 | The "My bags" title and count competed with the new hero. | They moved to a smaller heading just above the search box. | My bags |
+
+---
+
 ## Version 6: light and dark mode
 **Published:** 4 Dec 2026, 4:33 pm
 

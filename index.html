@@ -400,16 +400,10 @@
       stroke-width: 1.8;
     }
 
-    .hero-bag {
-      display: grid;
-      place-items: center;
-      color: var(--blue);
-    }
-
-    .hero-bag svg {
-      width: min(100%, 180px);
-      fill: currentColor;
-      transform: rotate(9deg);
+    .hero-bag img {
+      display: block;
+      width: 100%;
+      height: auto;
     }
 
     @media (max-width: 380px) {
@@ -1342,9 +1336,9 @@
   <section class="card home-hero" aria-labelledby="home-capture-title">
     <div>
       <h2 id="home-capture-title">Before you check it in</h2>
-      <button class="btn" data-a="go" data-v="doc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4l2-3h4l2 3h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>Document a bag</button>
+      <button class="btn" data-a="go" data-v="doc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4l2-3h4l2 3h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>Document my bag</button>
     </div>
-    <div class="hero-bag">${suitcase}</div>
+    <div class="hero-bag"><img src="hero.webp" alt="" width="975" height="513"></div>
   </section>
   <label class="search"><span class="vh">Search bags</span><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Search name, flight or tag" value="${esc(S.q)}"></label>
   <div class="chips bag-filters" role="group" aria-label="Filter by airline">
@@ -1354,7 +1348,7 @@
       <div class="bag-filter-options">${airlines.map(a=>`<button class="chip" data-a="filter" data-v="${a}" aria-pressed="${S.filter===a}">${esc(AIR[a].name)}</button>`).join('')}</div>
     </details>` : ''}
   </div>
-  <div class="bags">${list.map(b=>`<button class="bag" style="color:${b.col}" data-a="go" data-v="record" data-id="${b.id}">${suitcase}<span class="in"><span class="st">${esc(status(b))}</span><b>${esc(b.name)}</b><span class="mono">${esc(b.flight)}<br>${fmtDate(b.date)}</span></span></button>`).join('')||`<p class="empty">${S.bags.length?'No bags match that search.':'No bags yet. Document a bag before you check it in.'}</p>`}</div>
+  <div class="bags">${list.map(b=>`<button class="bag" style="color:${b.col}" data-a="go" data-v="record" data-id="${b.id}">${suitcase}<span class="in"><span class="st">${esc(status(b))}</span><b>${esc(b.name)}</b><span class="mono">${esc(b.flight)}<br>${fmtDate(b.date)}</span></span></button>`).join('')||`<p class="empty">${S.bags.length?'No bags match that search.':'No bags yet. Tap Document my bag before you check in.'}</p>`}</div>
   <p class="note">The prototype starts with sample bags so you can try the flow. Anything you add or delete resets when you reload.</p>`;
         },
         record({ id }) {
@@ -1377,7 +1371,7 @@
           const b=id?bag(id):null;
           if(!S.form||S.form.for!==(id||'new'))S.form={for:id||'new',photos:b?[...b.before]:[]};
           const f=S.form.vals||b||{};
-          return back(b?b.name:'My bags')+`<h1 class="title">${b?'Edit details':'Document a bag'}</h1><p class="sub">Take photos before you hand the bag over. They’re your proof later.</p>
+          return back(b?b.name:'My bags')+`<h1 class="title">${b?'Edit details':'Document my bag'}</h1><p class="sub">Take photos before you hand the bag over. They’re your proof later.</p>
           <form id="docf" novalidate>
           <label class="field"><span>Owner name</span><input name="owner" value="${esc(f.owner)}" placeholder="e.g. Alex Chen"></label>
           <label class="field"><span>Bag colour</span><input name="colour" value="${esc(f.colour)}" placeholder="e.g. Navy blue with orange trim"></label>
