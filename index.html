@@ -79,9 +79,17 @@ html[data-mode=light] .mode .sun{display:block}
  .tabs button[aria-current]{background:none}
 }
 .top{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:-8px 0 8px}
-.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 32px;flex-wrap:wrap}
-.hero .btn{width:auto;padding:0 28px;margin-bottom:20px}
-@media(max-width:600px){.hero .btn{width:100%;margin-bottom:0}}
+.promo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:20px 40px;background:var(--raise);border-radius:32px;padding:clamp(24px,4vw,52px);margin-bottom:44px}
+.promo-h{font-size:clamp(30px,4vw,50px);letter-spacing:-.02em;line-height:1.05}
+.promo p{color:var(--mute);margin:14px 0 26px;max-width:40ch;font-size:17px}
+.btn.promo-b{width:auto;padding:0 32px;min-height:56px;font-size:17px}
+.promo-img{border:0;background:none;padding:0;cursor:pointer;transition:transform 220ms var(--out)}
+.promo-img img{width:100%;height:auto;display:block}
+@media(hover:hover) and (pointer:fine){.promo-img:hover{transform:translateY(-6px)}}
+@media(max-width:700px){.promo{grid-template-columns:1fr;border-radius:24px}.promo-img{order:-1;max-width:420px;margin:0 auto}.btn.promo-b{width:100%}.promo p{margin-bottom:20px}}
+.listhead{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap}
+.listhead h2{font-size:28px;letter-spacing:-.01em}
+.listhead .sub{margin:0}
 .two{display:grid;gap:8px 48px}
 @media(min-width:900px){.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}.two>.side{position:sticky;top:96px}}
 .narrow{max-width:680px}
@@ -260,11 +268,16 @@ const V={
 home(){
   const airlines=[...new Set(S.bags.map(b=>b.airline))];
   const list=S.bags.filter(b=>(S.filter==='all'||b.airline===S.filter)&&(b.name+' '+b.flight+' '+b.tag+' '+AIR[b.airline].name).toLowerCase().includes(S.q.toLowerCase()));
-  return `<div class="hero"><div><h1 class="title">My bags</h1><p class="sub">${S.bags.length} ${S.bags.length===1?'bag':'bags'} documented</p></div>
-  <button class="btn" data-a="go" data-v="doc">Document a bag</button></div>
+  return `<section class="promo">
+  <div><h1 class="promo-h">Photograph your bag before you check it in</h1>
+  <p>If it comes back damaged, you’ll have photos that prove what it looked like when you handed it over.</p>
+  <button class="btn promo-b" data-a="go" data-v="doc">Document my bag</button></div>
+  <button class="promo-img" data-a="go" data-v="doc" tabindex="-1" aria-hidden="true"><img src="hero.webp" alt="" width="975" height="513"></button>
+  </section>
+  <div class="listhead"><h2>My bags</h2><p class="sub">${S.bags.length} ${S.bags.length===1?'bag':'bags'} documented</p></div>
   <label class="search"><span class="vh">Search bags</span><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Search name, flight or tag" value="${esc(S.q)}"></label>
   <div class="chips" role="group" aria-label="Filter by airline"><button class="chip" data-a="filter" data-v="all" aria-pressed="${S.filter==='all'}">All</button>${airlines.map(a=>`<button class="chip" data-a="filter" data-v="${a}" aria-pressed="${S.filter===a}">${esc(AIR[a].name)}</button>`).join('')}</div>
-  <div class="bags">${list.map(b=>`<button class="bag" style="color:${b.col}" data-a="go" data-v="record" data-id="${b.id}">${suitcase}<span class="in"><span class="st">${esc(status(b))}</span><b>${esc(b.name)}</b><span class="mono">${esc(b.flight)}<br>${fmtDate(b.date)}</span></span></button>`).join('')||`<p class="empty">${S.bags.length?'No bags match that search.':'No bags yet. Document a bag before you check it in.'}</p>`}</div>
+  <div class="bags">${list.map(b=>`<button class="bag" style="color:${b.col}" data-a="go" data-v="record" data-id="${b.id}">${suitcase}<span class="in"><span class="st">${esc(status(b))}</span><b>${esc(b.name)}</b><span class="mono">${esc(b.flight)}<br>${fmtDate(b.date)}</span></span></button>`).join('')||`<p class="empty">${S.bags.length?'No bags match that search.':'No bags yet. Tap Document my bag before you check in.'}</p>`}</div>
   <p class="note">The prototype starts with sample bags so you can try the flow. Anything you add or delete resets when you reload.</p>`;
 },
 record({id}){
@@ -287,7 +300,7 @@ doc({id}){
   const b=id?bag(id):null;
   if(!S.form||S.form.for!==(id||'new'))S.form={for:id||'new',photos:b?[...b.before]:[]};
   const f=S.form.vals||b||{};
-  return back(b?b.name:'My bags')+`<h1 class="title">${b?'Edit details':'Document a bag'}</h1><p class="sub">Take photos before you hand the bag over. They’re your proof later.</p>
+  return back(b?b.name:'My bags')+`<h1 class="title">${b?'Edit details':'Document my bag'}</h1><p class="sub">Take photos before you hand the bag over. They’re your proof later.</p>
   <form id="docf" novalidate>
   <label class="field"><span>Bag name</span><input name="name" value="${esc(f.name)}" placeholder="e.g. Navy duffel"></label>
   <label class="field"><span>Airline</span><select name="airline">${Object.values(AIR).map(a=>`<option value="${a.code}" ${f.airline===a.code?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>
