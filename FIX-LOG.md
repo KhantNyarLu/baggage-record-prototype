@@ -9,6 +9,15 @@ To add a fix, copy the template at the bottom and fill it in under the right ver
 
 ---
 
+## Version 8: more side padding
+**Published:** 10 Dec 2026, 3:32 pm
+
+| # | Problem | Fix | Where |
+|---|---|---|---|
+| 24 | Content sat too close to the left and right edges, especially in a narrow window or side panel. | Increased the side padding from 16–40px to 24–96px, depending on screen width. The maximum page width grew from 1120px to 1200px, so the content area on big screens stays about the same. | Every page |
+
+---
+
 ## Version 7: hero section on My bags
 **Published:** 4 Dec 2026, 5:50 pm
 
