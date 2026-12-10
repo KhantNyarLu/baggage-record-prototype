@@ -1,480 +1,1581 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Baggage record prototype</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&family=Google+Sans+Flex:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-/* VOICE: calm travel utility; says what happened to your bag, plainly.
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Baggage record prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&family=Google+Sans+Flex:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    /* VOICE: calm travel utility; says what happened to your bag, plainly.
    IDEA: the claim check. Bags are suitcase silhouettes; tag data (flight, tag no., weight) set in mono like a printed bag tag.
    PICTURE: the phone itself, with suitcase-shaped bag cards in the team palette.
    COLOUR and TYPE: charcoal ground, white ink, pink lead, green/blue support, red for damage. Google Sans Flex for UI, Google Sans Code for tag data.
    LAYOUT: one phone, centred; full-bleed below 600px. */
-:root{color-scheme:dark;--bg:#212124;--raise:#2c2c30;--sheetBg:#2a2a2e;--line:#3a3a3f;--ink:#fff;--mute:#a9a9b2;--pinkT:#ee81a7;--err:#ff8a92;--paper:#f7f3d8;--toastAct:#6e56ab;--green:#51b385;--pink:#ee81a7;--blue:#a9bde3;--purple:#6e56ab;--slate:#7e9bad;--red:#c02931;--cream:#f7f3d8;--navy:#00021e;--out:cubic-bezier(.23,1,.32,1);--drawer:cubic-bezier(.32,.72,0,1);--sans:"Google Sans Flex","Google Sans",system-ui,sans-serif;--mono:"Google Sans Code",ui-monospace,Menlo,monospace}
-html[data-mode=light]{color-scheme:light;--bg:#fff;--raise:#f3f3f5;--sheetBg:#fff;--line:#e2e2e7;--ink:#00021e;--mute:#5d5f72;--pinkT:#b3306b;--err:#a8202a;--paper:#fff;--toastAct:#ee81a7}
-html[data-mode=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);transition:background-color 200ms ease;font:16px/1.5 var(--sans);overflow-x:clip}
-button,input,select,textarea{font:inherit;color:inherit}
-h1,h2,h3{margin:0;font-weight:500;text-wrap:balance;line-height:1.08}
-.mono{font-family:var(--mono)}
-:focus-visible{outline:2px solid var(--pinkT);outline-offset:2px;border-radius:6px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-<script>{const r=document.documentElement;let m;try{m=localStorage.getItem('bag-mode')}catch(e){}if(m!=='light'&&m!=='dark'){const t=r.dataset.theme;m=t==='light'||t==='dark'?t:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}r.dataset.mode=m}</script>
+    :root {
+      color-scheme: dark;
+      --bg: #212124;
+      --raise: #2c2c30;
+      --sheetBg: #2a2a2e;
+      --line: #3a3a3f;
+      --ink: #fff;
+      --mute: #a9a9b2;
+      --pinkT: #ee81a7;
+      --err: #ff8a92;
+      --paper: #f7f3d8;
+      --toastAct: #6e56ab;
+      --green: #51b385;
+      --pink: #ee81a7;
+      --blue: #a9bde3;
+      --purple: #6e56ab;
+      --slate: #7e9bad;
+      --red: #c02931;
+      --cream: #f7f3d8;
+      --navy: #00021e;
+      --out: cubic-bezier(.23, 1, .32, 1);
+      --drawer: cubic-bezier(.32, .72, 0, 1);
+      --sans: "Google Sans Flex", "Google Sans", system-ui, sans-serif;
+      --mono: "Google Sans Code", ui-monospace, Menlo, monospace
+    }
+
+    html[data-mode=light] {
+      color-scheme: light;
+      --bg: #fff;
+      --raise: #f3f3f5;
+      --sheetBg: #fff;
+      --line: #e2e2e7;
+      --ink: #00021e;
+      --mute: #5d5f72;
+      --pinkT: #b3306b;
+      --err: #a8202a;
+      --paper: #fff;
+      --toastAct: #ee81a7
+    }
+
+    html[data-mode=dark] {
+      color-scheme: dark
+    }
+
+    * {
+      box-sizing: border-box;
+      min-width: 0
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      transition: background-color 200ms ease;
+      font: 16px/1.5 var(--sans);
+      overflow-x: clip
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      font-weight: 500;
+      text-wrap: balance;
+      line-height: 1.08
+    }
+
+    .mono {
+      font-family: var(--mono)
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--pinkT);
+      outline-offset: 2px;
+      border-radius: 6px
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important
+      }
+    }
+  </style>
+  <script>{ const r = document.documentElement; let m; try { m = localStorage.getItem('bag-mode') } catch (e) { } if (m !== 'light' && m !== 'dark') { const t = r.dataset.theme; m = t === 'light' || t === 'dark' ? t : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') } r.dataset.mode = m }</script>
 </head>
+
 <body>
 
-<style>
-.app{min-height:100vh;background:var(--bg);color:var(--ink)}
-.head{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.headR{display:flex;align-items:center;gap:6px}
-.mode{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:none;display:grid;place-items:center;cursor:pointer;transition:transform 160ms var(--out)}
-.mode:active{transform:scale(.94)}
-.mode svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round}
-.mode .sun,html[data-mode=light] .mode .moon{display:none}
-html[data-mode=light] .mode .sun{display:block}
-.head .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;height:68px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:500;font-size:18px;border:0;background:none;cursor:pointer;padding:0;min-height:44px}
-.logo-ph{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 20px;border:1.5px dashed var(--mute);border-radius:10px;color:var(--mute);font-size:15px}
-.wrap{max-width:1200px;margin:0 auto;padding-inline:clamp(24px,7vw,96px)}
-@media(max-width:759px){.head .wrap{height:56px}.head{background:var(--bg);backdrop-filter:none}}
-</style>
-<div class="app" id="device">
-  <header class="head"><div class="wrap">
-    <button class="brand" data-a="tab" data-v="home" aria-label="Home"><span class="logo-ph">Logo</span></button>
-    <div class="headR">
-    <nav class="tabs" id="tabs" aria-label="Main">
-      <button data-a="tab" data-v="home" id="t-home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6V4.5A1.5 1.5 0 0 1 9.5 3h5A1.5 1.5 0 0 1 16 4.5V6m-10 0h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Zm3 0v14m6-14v14"/></svg>My bags</button>
-      <button data-a="tab" data-v="airlines" id="t-airlines"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-6l8 2.5Z"/></svg>Airlines</button>
-    </nav>
-    <button class="mode" id="mode" data-a="mode" aria-label="Switch to light mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <style>
+    .app {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink)
+    }
+
+    .head {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line)
+    }
+
+    .headR {
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .mode {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid var(--line);
+      background: none;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 160ms var(--out)
+    }
+
+    .mode:active {
+      transform: scale(.94)
+    }
+
+    .mode svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 1.8;
+      stroke-linecap: round
+    }
+
+    .mode .sun,
+    html[data-mode=light] .mode .moon {
+      display: none
+    }
+
+    html[data-mode=light] .mode .sun {
+      display: block
+    }
+
+    .head .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      height: 68px
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+      font-size: 18px;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      padding: 0;
+      min-height: 44px
+    }
+
+    .logo-ph {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      padding: 0 20px;
+      border: 1.5px dashed var(--mute);
+      border-radius: 10px;
+      color: var(--mute);
+      font-size: 15px
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding-inline: clamp(16px, 4vw, 40px)
+    }
+
+    @media(max-width:759px) {
+      .head .wrap {
+        height: 56px
+      }
+
+      .head {
+        background: var(--bg);
+        backdrop-filter: none
+      }
+    }
+  </style>
+  <div class="app" id="device">
+    <header class="head">
+      <div class="wrap">
+        <button class="brand" data-a="tab" data-v="home" aria-label="Home"><span class="logo-ph">Logo</span></button>
+        <div class="headR">
+          <nav class="tabs" id="tabs" aria-label="Main">
+            <button data-a="tab" data-v="home" id="t-home"><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M8 6V4.5A1.5 1.5 0 0 1 9.5 3h5A1.5 1.5 0 0 1 16 4.5V6m-10 0h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Zm3 0v14m6-14v14" />
+              </svg>My bags</button>
+            <button data-a="tab" data-v="airlines" id="t-airlines"><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-6l8 2.5Z" />
+              </svg>Airlines</button>
+          </nav>
+          <button class="mode" id="mode" data-a="mode" aria-label="Switch to light mode"><svg class="moon"
+              viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+            </svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+            </svg></button>
+        </div>
+      </div>
+    </header>
+    <main class="screen wrap" id="screen" aria-live="polite"></main>
+    <div class="scrim" id="scrim" data-a="close"></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+
+  <style>
+    .screen {
+      display: block;
+      padding-top: 32px;
+      padding-bottom: 64px
+    }
+
+    @media(max-width:759px) {
+      .screen {
+        padding-top: 20px;
+        padding-bottom: 110px
+      }
+    }
+
+    .screen.in {
+      animation: push 240ms var(--out)
+    }
+
+    .screen.back {
+      animation: pop 240ms var(--out)
+    }
+
+    @keyframes push {
+      from {
+        opacity: 0;
+        transform: translateX(18px)
+      }
+    }
+
+    @keyframes pop {
+      from {
+        opacity: 0;
+        transform: translateX(-18px)
+      }
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px
+    }
+
+    .tabs button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 999px;
+      background: none;
+      color: var(--mute);
+      font-size: 15px;
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease
+    }
+
+    .tabs svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linejoin: round
+    }
+
+    .tabs button[aria-current] {
+      color: var(--ink);
+      background: var(--raise)
+    }
+
+    .tabs button[aria-current] svg {
+      stroke: var(--pink)
+    }
+
+    @media(hover:hover) and (pointer:fine) {
+      .tabs button:hover {
+        color: var(--ink)
+      }
+    }
+
+    @media(max-width:759px) {
+      .tabs {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 5;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0;
+        border-top: 1px solid var(--line);
+        background: var(--bg);
+        padding: 6px 12px calc(10px + env(safe-area-inset-bottom))
+      }
+
+      .tabs button {
+        flex-direction: column;
+        gap: 2px;
+        font-size: 12px;
+        min-height: 52px;
+        border-radius: 12px
+      }
+
+      .tabs button[aria-current] {
+        background: none
+      }
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+      margin: -8px 0 8px
+    }
+
+    .home-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+      overflow: hidden;
+      padding: clamp(16px, 5vw, 32px);
+    }
+
+    .home-hero h2 {
+      font-size: clamp(26px, 5vw, 38px);
+      margin-bottom: 10px;
+    }
+
+    .home-hero .btn {
+      width: fit-content;
+      padding-inline: 14px;
+      background: #000;
+      color: #fff;
+    }
+
+    .home-hero .btn svg {
+      width: 20px;
+      height: 20px;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+    }
+
+    .hero-bag {
+      display: grid;
+      place-items: center;
+      color: var(--blue);
+    }
+
+    .hero-bag svg {
+      width: min(100%, 180px);
+      fill: currentColor;
+      transform: rotate(9deg);
+    }
+
+    @media (max-width: 380px) {
+      .home-hero {
+        grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+      }
+    }
+
+    .two {
+      display: grid;
+      gap: 8px 48px
+    }
+
+    @media(min-width:900px) {
+      .two {
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        align-items: start
+      }
+
+      .two>.side {
+        position: sticky;
+        top: 96px
+      }
+    }
+
+    .narrow {
+      max-width: 680px
+    }
+
+    .mid {
+      max-width: 820px
+    }
+
+    .backbtn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 0;
+      background: none;
+      padding: 10px 8px 10px 0;
+      color: var(--pinkT);
+      font-size: 16px;
+      cursor: pointer;
+      min-height: 44px
+    }
+
+    .backbtn svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2
+    }
+
+    .title {
+      font-size: clamp(32px, 4.5vw, 48px);
+      letter-spacing: -.02em;
+      margin: 4px 0 6px
+    }
+
+    .sub {
+      color: var(--mute);
+      margin: 0 0 20px;
+      font-size: 15px
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 52px;
+      border: 0;
+      border-radius: 16px;
+      background: var(--pink);
+      color: var(--navy);
+      font-weight: 500;
+      font-size: 16px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 160ms var(--out), opacity 160ms
+    }
+
+    .btn:active {
+      transform: scale(.97)
+    }
+
+    .btn.ghost {
+      background: var(--raise);
+      color: var(--ink)
+    }
+
+    .btn.line {
+      background: none;
+      border: 1.5px solid var(--line);
+      color: var(--ink)
+    }
+
+    .btn[disabled] {
+      opacity: .4;
+      cursor: not-allowed
+    }
+
+    .btn.danger {
+      background: none;
+      border: 1.5px solid rgba(192, 41, 49, .7);
+      color: var(--err)
+    }
+
+    .btn.solid-red {
+      background: var(--red);
+      color: #fff
+    }
+
+    .toast button {
+      float: right;
+      border: 0;
+      background: none;
+      color: var(--toastAct);
+      font-weight: 600;
+      font-size: 15px;
+      padding: 0 0 0 12px;
+      cursor: pointer;
+      min-height: 24px
+    }
+
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px
+    }
+
+    .stack>*+* {
+      margin-top: 10px
+    }
+
+    .link {
+      color: var(--pinkT);
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      font-size: 15px;
+      text-decoration: none;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center
+    }
+
+    .sec {
+      margin-top: 28px
+    }
+
+    .sec h2 {
+      font-size: 20px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px
+    }
+
+    .note {
+      font-size: 13px;
+      color: var(--mute);
+      margin: 10px 0 0
+    }
+
+    .card {
+      background: var(--raise);
+      border-radius: 20px;
+      padding: 16px
+    }
+
+    .field {
+      display: block;
+      margin-bottom: 14px
+    }
+
+    .field span {
+      display: block;
+      font-size: 14px;
+      color: var(--mute);
+      margin-bottom: 6px
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      min-height: 48px;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      background: var(--raise);
+      padding: 12px 14px;
+      font-size: 16px
+    }
+
+    .special-baggage-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .special-baggage-option input {
+      accent-color: var(--pink);
+    }
+
+    .field textarea {
+      min-height: 110px;
+      resize: vertical
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--pinkT);
+      outline: none
+    }
+
+    .field select {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 52px;
+      padding-right: 46px;
+      cursor: pointer;
+      background: var(--raise) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9a9b2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center/18px
+    }
+
+    .field input {
+      height: 52px
+    }
+
+    .field input[type=date] {
+      -webkit-appearance: none;
+      appearance: none;
+      display: flex;
+      align-items: center
+    }
+
+    .field input::-webkit-date-and-time-value {
+      text-align: left;
+      margin: 0
+    }
+
+    html:not([data-mode=light]) .field input::-webkit-calendar-picker-indicator {
+      filter: invert(1)
+    }
+
+    .field input::-webkit-calendar-picker-indicator {
+      opacity: .55;
+      cursor: pointer;
+      margin-left: auto
+    }
+
+    .field input::-webkit-datetime-edit {
+      flex: 1
+    }
+
+    .err {
+      color: var(--err);
+      font-size: 14px;
+      margin: 0 0 12px
+    }
+
+    .search {
+      position: relative;
+      display: block;
+      max-width: 520px;
+      margin: 16px 0 12px
+    }
+
+    .search input {
+      width: 100%;
+      min-height: 46px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--raise);
+      padding: 10px 14px 10px 42px;
+      font-size: 16px
+    }
+
+    .search svg {
+      position: absolute;
+      left: 14px;
+      top: 13px;
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: var(--mute);
+      stroke-width: 2
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none
+    }
+
+    .chip {
+      flex: none;
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: none;
+      font-size: 14px;
+      cursor: pointer
+    }
+
+    .chip[aria-pressed=true] {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink)
+    }
+
+    .chips.bag-filters {
+      overflow: visible;
+      align-items: flex-start;
+    }
+
+    .bag-filter {
+      position: relative;
+    }
+
+    .bag-filter summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .bag-filter summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .bag-filter summary svg {
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+    }
+
+    .bag-filter-options {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      z-index: 2;
+      display: grid;
+      gap: 6px;
+      width: max-content;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--sheetBg);
+    }
+
+    .bag-filter-options button {
+      cursor: pointer;
+      text-align: left;
+    }
+  </style>
+
+  <style>
+    .bags{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,240px));gap:clamp(14px,2vw,28px);margin-top:24px}
+    @media(max-width:600px){.bags{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .bag{position:relative;aspect-ratio:200/300;border:0;background:none;padding:0;cursor:pointer;text-align:left;color:var(--navy);transition:transform 160ms var(--out)}
+    .bag:active{transform:scale(.97)}
+    .bag svg{position:absolute;inset:0;width:100%;height:100%;fill:currentColor}
+    .bag .in{position:absolute;inset:22% 14% 18% 13%;display:flex;flex-direction:column;color:var(--navy)}
+    .bag .st{align-self:flex-start;font-size:11px;padding:3px 8px;border-radius:99px;background:rgba(0,2,30,.12);margin-bottom:auto}
+    .bag b{font-weight:500;font-size:clamp(16px,1.6vw,20px);line-height:1.1;margin-bottom:6px}
+    .bag .mono{font-size:12px;line-height:1.5}
+
+    .empty {
+      grid-column: 1/-1;
+      text-align: center;
+      padding: 40px 12px;
+      color: var(--mute)
+    }
+
+    .dl {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px 16px;
+      margin: 0;
+      font-size: 15px
+    }
+
+    .dl dt {
+      color: var(--mute)
+    }
+
+    .dl dd {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 14px;
+      text-align: right;
+      overflow-wrap: anywhere
+    }
+
+    .thumbs {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      gap: 10px
+    }
+
+    .thumb {
+      position: relative;
+      aspect-ratio: 1;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 0;
+      padding: 0;
+      background: var(--raise);
+      cursor: pointer
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block
+    }
+
+    .thumb .tg {
+      position: absolute;
+      left: 6px;
+      bottom: 6px;
+      font: 11px var(--mono);
+      background: rgba(0, 2, 30, .7);
+      color: #fff;
+      padding: 2px 6px;
+      border-radius: 6px
+    }
+
+    .thumb.add {
+      display: grid;
+      place-items: center;
+      border: 1.5px dashed var(--line);
+      background: none;
+      color: var(--mute);
+      font-size: 13px
+    }
+
+    .thumb.sel {
+      outline: 3px solid var(--pink);
+      outline-offset: -3px
+    }
+
+    .thumb .ck {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      background: rgba(0, 2, 30, .4)
+    }
+
+    .thumb.sel .ck {
+      background: var(--pink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12 4 4 8-8' fill='none' stroke='%2300021e' stroke-width='3'/%3E%3C/svg%3E") center/16px no-repeat;
+      border-color: var(--pink)
+    }
+
+    .outcome {
+      display: grid;
+      gap: 10px
+    }
+
+    .opt {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      text-align: left;
+      width: 100%;
+      min-height: 64px;
+      border: 0;
+      border-radius: 18px;
+      padding: 14px 16px;
+      background: var(--raise);
+      cursor: pointer;
+      transition: transform 160ms var(--out)
+    }
+
+    .opt:active {
+      transform: scale(.98)
+    }
+
+    .opt i {
+      flex: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-style: normal;
+      color: var(--navy);
+      font-weight: 600
+    }
+
+    .opt small {
+      display: block;
+      color: var(--mute);
+      font-size: 13px
+    }
+
+    .banner {
+      border-radius: 18px;
+      padding: 16px;
+      color: var(--navy)
+    }
+
+    .banner b {
+      display: block;
+      font-weight: 500;
+      font-size: 17px
+    }
+
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px
+    }
+
+    .pair .lbl {
+      font-size: 13px;
+      color: var(--mute);
+      margin-bottom: 4px
+    }
+
+    .pair .thumb {
+      aspect-ratio: 4/3;
+      width: 100%
+    }
+
+    .slot {
+      aspect-ratio: 4/3;
+      border-radius: 14px;
+      border: 1.5px dashed var(--line);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      color: var(--mute);
+      text-align: center;
+      padding: 8px
+    }
+  </style>
+
+  <style>
+    .al {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      min-height: 72px;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: none;
+      padding: 12px 0;
+      cursor: pointer;
+      text-align: left
+    }
+
+    .logo {
+      flex: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font: 500 14px var(--mono);
+      color: var(--navy)
+    }
+
+    .al .nm {
+      flex: 1
+    }
+
+    .al .nm b {
+      display: block;
+      font-weight: 500
+    }
+
+    .al .nm small {
+      color: var(--mute);
+      font-size: 13px
+    }
+
+    .al .rt {
+      font: 14px var(--mono);
+      text-align: right;
+      white-space: nowrap
+    }
+
+    .stars {
+      color: var(--pink);
+      letter-spacing: 1px
+    }
+
+    .cmp {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px
+    }
+
+    .cmp .card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px
+    }
+
+    .big {
+      font-size: 40px;
+      font-weight: 500;
+      letter-spacing: -.02em;
+      line-height: 1
+    }
+
+    .bar {
+      height: 8px;
+      border-radius: 9px;
+      background: var(--line);
+      overflow: hidden
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      border-radius: 9px
+    }
+
+    .meter {
+      font-size: 13px;
+      color: var(--mute)
+    }
+
+    .rate {
+      display: flex;
+      gap: 4px
+    }
+
+    .rate button {
+      width: 44px;
+      height: 44px;
+      border: 0;
+      background: none;
+      font-size: 28px;
+      color: var(--line);
+      cursor: pointer;
+      transition: transform 120ms var(--out)
+    }
+
+    .rate button:active {
+      transform: scale(.9)
+    }
+
+    .rate button.on {
+      color: var(--pink)
+    }
+
+    .paper {
+      background: var(--paper);
+      color: var(--navy);
+      border-radius: 6px;
+      padding: 22px 18px;
+      box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .6);
+      border: 1px solid var(--line)
+    }
+
+    .paper h3 {
+      font-size: 24px;
+      margin-bottom: 4px
+    }
+
+    .paper .dl dt {
+      color: #5b5d70
+    }
+
+    .paper .dl {
+      font-size: 14px;
+      margin: 14px 0
+    }
+
+    .paper p {
+      font-size: 15px;
+      margin: 0 0 14px
+    }
+
+    .paper .pl {
+      font-size: 12px;
+      color: #5b5d70;
+      margin-bottom: 4px
+    }
+
+    .paper img {
+      width: 100%;
+      border-radius: 6px;
+      display: block
+    }
+
+    .paper hr {
+      border: 0;
+      border-top: 1px dashed #b9b6a0;
+      margin: 14px 0
+    }
+
+    .scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 8;
+      background: rgba(0, 0, 0, .6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease
+    }
+
+    .scrim.on {
+      opacity: 1;
+      pointer-events: auto
+    }
+
+    .sheet {
+      position: fixed;
+      z-index: 9;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--sheetBg);
+      color: var(--ink);
+      border-radius: 28px 28px 0 0;
+      padding: 10px 20px calc(28px + env(safe-area-inset-bottom));
+      transform: translateY(105%);
+      transition: transform 320ms var(--drawer);
+      max-height: 92vh;
+      overflow-y: auto
+    }
+
+    .sheet.on {
+      transform: none
+    }
+
+    @media(min-width:760px) {
+      .sheet:not(.lb) {
+        left: 50%;
+        right: auto;
+        bottom: auto;
+        top: 50%;
+        width: min(460px, 92vw);
+        border-radius: 28px;
+        padding: 28px;
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(.96);
+        transition: transform 220ms var(--out), opacity 180ms ease;
+        pointer-events: none
+      }
+
+      .sheet:not(.lb).on {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+        pointer-events: auto
+      }
+
+      .sheet:not(.lb) .grab {
+        display: none
+      }
+    }
+
+    .sheet .grab {
+      width: 40px;
+      height: 5px;
+      border-radius: 9px;
+      background: var(--line);
+      margin: 0 auto 18px
+    }
+
+    .sheet h2 {
+      font-size: 22px;
+      margin-bottom: 6px
+    }
+
+    .sheet .stack {
+      margin-top: 18px
+    }
+
+    .sheet.lb {
+      top: 0;
+      border-radius: 0;
+      background: #000;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      max-height: none;
+      transform: none;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease
+    }
+
+    .sheet.lb.on {
+      opacity: 1;
+      pointer-events: auto
+    }
+
+    .sheet.lb img {
+      width: min(100%, 1000px);
+      max-height: 80vh;
+      object-fit: contain;
+      display: block
+    }
+
+    .sheet.lb .cap {
+      padding: 16px 20px;
+      font: 13px var(--mono);
+      color: var(--mute)
+    }
+
+    .sheet.lb .x {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(255, 255, 255, .14);
+      color: #fff;
+      font-size: 22px;
+      cursor: pointer
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 10;
+      left: 50%;
+      width: min(420px, calc(100% - 32px));
+      margin-left: calc(min(420px, calc(100% - 32px)) / -2);
+      bottom: 96px;
+      background: var(--ink);
+      color: var(--bg);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 15px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 200ms var(--out), transform 200ms var(--out);
+      pointer-events: none
+    }
+
+    .toast.on {
+      opacity: 1;
+      transform: none
+    }
+
+    .vh {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0)
+    }
+  </style>
+
+  <script>
+    {
+      const $ = s => document.querySelector(s);
+      const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const C = { green: '#51b385', pink: '#ee81a7', blue: '#a9bde3', purple: '#6e56ab', slate: '#7e9bad', red: '#c02931' };
+      const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const fmtDate = d => { if (!d) return '—'; const [y, m, dd] = d.split('-').map(Number); return `${dd} ${MON[m - 1]} ${y}` };
+      const today = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}` };
+      let uid = 100; const nid = () => 'p' + (uid++);
+
+      /* sample photo: a suitcase on the carousel, drawn as SVG */
+      function shot(col, o = {}) {
+        const r = o.tilt || 0, d = o.damage;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.bg || '#46464d'}"/><stop offset="1" stop-color="#1d1d20"/></linearGradient></defs><rect width="400" height="300" fill="url(#g)"/>${Array.from({ length: 9 }, (_, i) => `<rect x="${i * 48 - 10}" y="232" width="44" height="68" fill="#2b2b30"/>`).join('')}<g transform="rotate(${r} 200 150)"><rect x="168" y="38" width="64" height="16" rx="8" fill="none" stroke="#111" stroke-width="7"/><rect x="128" y="50" width="144" height="186" rx="22" fill="${col}"/><rect x="128" y="50" width="144" height="186" rx="22" fill="#fff" opacity=".12" transform="translate(-6 -4)"/>${[156, 184, 212, 240].map(x => `<rect x="${x}" y="64" width="6" height="158" rx="3" fill="#000" opacity=".1"/>`).join('')}<circle cx="148" cy="248" r="10" fill="#111"/><circle cx="252" cy="248" r="10" fill="#111"/>${d ? `<path d="M176 104l22 14-8 6 26 22" stroke="#2b1d22" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="232" cy="190" rx="22" ry="14" fill="#000" opacity=".22"/><path d="M150 170l30-10" stroke="#fff" stroke-width="2" opacity=".7"/>` : ''}</g></svg>`;
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+      const ph = (col, label, t, o) => ({ id: nid(), src: shot(col, o), label, t });
+
+      const AIR = {
+        AC: { code: 'AC', name: 'Air Canada', col: C.red, rating: 3.4, count: 212, dot: null, site: 'https://www.aircanada.com' },
+        DL: { code: 'DL', name: 'Delta Air Lines', col: C.blue, rating: 4.1, count: 388, dot: { rate: 0.38, bags: 153022, checked: 40560183 }, site: 'https://www.delta.com' },
+        UA: { code: 'UA', name: 'United Airlines', col: C.slate, rating: 3.3, count: 301, dot: { rate: 0.66, bags: 192191, checked: 29253054 }, site: 'https://www.united.com' },
+        AA: { code: 'AA', name: 'American Airlines', col: C.purple, rating: 3.0, count: 344, dot: { rate: 0.73, bags: 251976, checked: 34541265 }, site: 'https://www.aa.com' }
+      };
+      const PORTS = ['Toronto Pearson (YYZ)', 'Vancouver (YVR)', 'Montréal–Trudeau (YUL)', 'Atlanta (ATL)', 'Chicago O’Hare (ORD)', 'New York JFK (JFK)'];
+      const DESK = ['arrivals level, beside carousel 4', 'baggage hall, past customs on the left', 'lower level, between carousels 6 and 7', 'arrivals level, opposite door B', 'baggage claim, near the oversize belt', 'lower level, beside carousel 2'];
+      const PHONE = { AC: '+1 (555) 010-2210', DL: '+1 (555) 010-3358', UA: '+1 (555) 010-4471', AA: '+1 (555) 010-5592' };
+
+      const b1b = [ph(C.pink, 'Front', '06:12', {}), ph(C.pink, 'Back', '06:13', { tilt: -6, bg: '#55555c' })];
+      const b2b = [ph(C.green, 'Front', '14:40', {}), ph(C.green, 'Side', '14:41', { tilt: 5 })];
+      const S = {
+        bags: [
+          { id: 'b1', name: 'Pink hard case', col: C.pink, airline: 'AC', date: '2026-11-14', airport: 'Vancouver (YVR)', flight: 'AC 117', tag: 'AC 482913', weight: '21.4 kg', notes: 'Ribbon tied to the top handle.', before: b1b, after: [], outcome: null, draft: false },
+          { id: 'b2', name: 'Green spinner', col: C.green, airline: 'DL', date: '2026-10-02', airport: 'Atlanta (ATL)', flight: 'DL 1592', tag: 'DL 773104', weight: '19.0 kg', notes: '', before: b2b, after: [{ ...ph(C.green, 'Front', '21:05', { damage: true }), pair: b2b[0].id }], outcome: null, draft: false }
+        ],
+        stack: [{ v: 'home' }], q: '', filter: 'all', aq: '', myRatings: {},
+        cmp: ['AA', 'DL'], sel: new Set(), desc: '', pend: null, form: null, err: ''
+      };
+      const bag = id => S.bags.find(b => b.id === id);
+      const cur = () => S.stack[S.stack.length - 1];
+      const status = b => b.draft ? 'Draft' : b.outcome === 'good' ? 'Picked up, all good' : b.outcome === 'damage' ? 'Damage reported' : b.outcome === 'support' ? 'With baggage support' : b.after.length ? 'Check pickup photos' : 'In transit';
+      const avg = a => { const m = S.myRatings[a.code]; return m ? ((a.rating * a.count + m) / (a.count + 1)) : a.rating };
+      const stars = n => '★★★★★'.slice(0, Math.round(n)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(n));
+
+      const back = label => `<div class="top"><button class="backbtn" data-a="back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>${esc(label)}</button></div>`;
+      const suitcase = `<svg viewBox="0 0 200 300" aria-hidden="true"><path d="M70 30V16a8 8 0 0 1 8-8h44a8 8 0 0 1 8 8v14h-12V20H82v10Z"/><rect x="8" y="30" width="184" height="236" rx="30"/><rect x="190" y="120" width="8" height="40" rx="4"/><rect x="34" y="262" width="18" height="30" rx="7"/><rect x="148" y="262" width="18" height="30" rx="7"/></svg>`;
+      const thumb = (p, attrs = '') => `<button class="thumb" data-a="zoom" data-v="${p.id}" ${attrs}><img src="${p.src}" alt="${esc(p.label)} photo"><span class="tg">${esc(p.label)}</span></button>`;
+      const allPhotos = b => [...b.before, ...b.after];
+      const findPhoto = id => { for (const b of S.bags) { const p = allPhotos(b).find(x => x.id === id); if (p) return { p, b } } return {} };
+
+      const V = {
+        home() {
+          const airlines = [...new Set(S.bags.map(b => b.airline))];
+          const list = S.bags.filter(b => (S.filter === 'all' || b.airline === S.filter) && (b.name + ' ' + b.flight + ' ' + b.tag + ' ' + AIR[b.airline].name).toLowerCase().includes(S.q.toLowerCase()));
+          return `<h1 class="title">My bags</h1><p class="sub">${S.bags.length} ${S.bags.length === 1 ? 'bag' : 'bags'} documented</p>
+  <section class="card home-hero" aria-labelledby="home-capture-title">
+    <div>
+      <h2 id="home-capture-title">Before you check it in</h2>
+      <button class="btn" data-a="go" data-v="doc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4l2-3h4l2 3h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>Document a bag</button>
     </div>
-  </div></header>
-  <main class="screen wrap" id="screen" aria-live="polite"></main>
-  <div class="scrim" id="scrim" data-a="close"></div>
-  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
-  <div class="toast" id="toast" role="status"></div>
-</div>
-
-<style>
-.screen{display:block;padding-top:32px;padding-bottom:64px}
-@media(max-width:759px){.screen{padding-top:20px;padding-bottom:110px}}
-.screen.in{animation:push 240ms var(--out)}
-.screen.back{animation:pop 240ms var(--out)}
-@keyframes push{from{opacity:0;transform:translateX(18px)}}
-@keyframes pop{from{opacity:0;transform:translateX(-18px)}}
-.tabs{display:flex;gap:6px}
-.tabs button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--mute);font-size:15px;cursor:pointer;transition:background-color 150ms ease,color 150ms ease}
-.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
-.tabs button[aria-current]{color:var(--ink);background:var(--raise)}
-.tabs button[aria-current] svg{stroke:var(--pink)}
-@media(hover:hover) and (pointer:fine){.tabs button:hover{color:var(--ink)}}
-@media(max-width:759px){
- .tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--line);background:var(--bg);padding:6px 12px calc(10px + env(safe-area-inset-bottom))}
- .tabs button{flex-direction:column;gap:2px;font-size:12px;min-height:52px;border-radius:12px}
- .tabs button[aria-current]{background:none}
-}
-.top{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:-8px 0 8px}
-.promo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:20px 40px;background:var(--raise);border-radius:32px;padding:clamp(24px,4vw,52px);margin-bottom:44px}
-.promo-h{font-size:clamp(30px,4vw,50px);letter-spacing:-.02em;line-height:1.05}
-.promo p{color:var(--mute);margin:14px 0 26px;max-width:40ch;font-size:17px}
-.btn.promo-b{width:auto;padding:0 32px;min-height:56px;font-size:17px}
-.promo-img{border:0;background:none;padding:0;cursor:pointer;transition:transform 220ms var(--out)}
-.promo-img img{width:100%;height:auto;display:block}
-@media(hover:hover) and (pointer:fine){.promo-img:hover{transform:translateY(-6px)}}
-@media(max-width:700px){.promo{grid-template-columns:1fr;border-radius:24px}.promo-img{order:-1;max-width:420px;margin:0 auto}.btn.promo-b{width:100%}.promo p{margin-bottom:20px}}
-.listhead{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap}
-.listhead h2{font-size:28px;letter-spacing:-.01em}
-.listhead .sub{margin:0}
-.two{display:grid;gap:8px 48px}
-@media(min-width:900px){.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}.two>.side{position:sticky;top:96px}}
-.narrow{max-width:680px}
-.mid{max-width:820px}
-.backbtn{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:10px 8px 10px 0;color:var(--pinkT);font-size:16px;cursor:pointer;min-height:44px}
-.backbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
-.title{font-size:clamp(32px,4.5vw,48px);letter-spacing:-.02em;margin:4px 0 6px}
-.sub{color:var(--mute);margin:0 0 20px;font-size:15px}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:16px;background:var(--pink);color:var(--navy);font-weight:500;font-size:16px;cursor:pointer;text-decoration:none;transition:transform 160ms var(--out),opacity 160ms}
-.btn:active{transform:scale(.97)}
-.btn.ghost{background:var(--raise);color:var(--ink)}
-.btn.line{background:none;border:1.5px solid var(--line);color:var(--ink)}
-.btn[disabled]{opacity:.4;cursor:not-allowed}
-.btn.danger{background:none;border:1.5px solid rgba(192,41,49,.7);color:var(--err)}
-.btn.solid-red{background:var(--red);color:#fff}
-.toast button{float:right;border:0;background:none;color:var(--toastAct);font-weight:600;font-size:15px;padding:0 0 0 12px;cursor:pointer;min-height:24px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stack>*+*{margin-top:10px}
-.link{color:var(--pinkT);background:none;border:0;padding:0;cursor:pointer;font-size:15px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
-.sec{margin-top:28px}
-.sec h2{font-size:20px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.note{font-size:13px;color:var(--mute);margin:10px 0 0}
-.card{background:var(--raise);border-radius:20px;padding:16px}
-.field{display:block;margin-bottom:14px}
-.field span{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
-.field input,.field select,.field textarea{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:14px;background:var(--raise);padding:12px 14px;font-size:16px}
-.field textarea{min-height:110px;resize:vertical}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--pinkT);outline:none}
-.field select{-webkit-appearance:none;appearance:none;height:52px;padding-right:46px;cursor:pointer;background:var(--raise) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9a9b2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center/18px}
-.field input{height:52px}
-.field input[type=date]{-webkit-appearance:none;appearance:none;display:flex;align-items:center}
-.field input::-webkit-date-and-time-value{text-align:left;margin:0}
-html:not([data-mode=light]) .field input::-webkit-calendar-picker-indicator{filter:invert(1)}
-.field input::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer;margin-left:auto}
-.field input::-webkit-datetime-edit{flex:1}
-.err{color:var(--err);font-size:14px;margin:0 0 12px}
-.search{position:relative;display:block;max-width:520px;margin:16px 0 12px}
-.search input{width:100%;min-height:46px;border:0;border-radius:14px;background:var(--raise);padding:10px 14px 10px 42px;font-size:16px}
-.search svg{position:absolute;left:14px;top:13px;width:20px;height:20px;fill:none;stroke:var(--mute);stroke-width:2}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-.chip{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:none;font-size:14px;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-</style>
-
-<style>
-.bags{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,240px));gap:clamp(14px,2vw,28px);margin-top:24px}
-@media(max-width:600px){.bags{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.bag{position:relative;aspect-ratio:200/300;border:0;background:none;padding:0;cursor:pointer;text-align:left;color:var(--navy);transition:transform 160ms var(--out)}
-.bag:active{transform:scale(.97)}
-.bag svg{position:absolute;inset:0;width:100%;height:100%;fill:currentColor}
-.bag .in{position:absolute;inset:22% 14% 18% 13%;display:flex;flex-direction:column;color:var(--navy)}
-.bag .st{align-self:flex-start;font-size:11px;padding:3px 8px;border-radius:99px;background:rgba(0,2,30,.12);margin-bottom:auto}
-.bag b{font-weight:500;font-size:clamp(16px,1.6vw,20px);line-height:1.1;margin-bottom:6px}
-.bag .mono{font-size:12px;line-height:1.5}
-.empty{grid-column:1/-1;text-align:center;padding:40px 12px;color:var(--mute)}
-.dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0;font-size:15px}
-.dl dt{color:var(--mute)}.dl dd{margin:0;font-family:var(--mono);font-size:14px;text-align:right;overflow-wrap:anywhere}
-.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
-.thumb{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;border:0;padding:0;background:var(--raise);cursor:pointer}
-.thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.thumb .tg{position:absolute;left:6px;bottom:6px;font:11px var(--mono);background:rgba(0,2,30,.7);color:#fff;padding:2px 6px;border-radius:6px}
-.thumb.add{display:grid;place-items:center;border:1.5px dashed var(--line);background:none;color:var(--mute);font-size:13px}
-.thumb.sel{outline:3px solid var(--pink);outline-offset:-3px}
-.thumb .ck{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(0,2,30,.4)}
-.thumb.sel .ck{background:var(--pink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12 4 4 8-8' fill='none' stroke='%2300021e' stroke-width='3'/%3E%3C/svg%3E") center/16px no-repeat;border-color:var(--pink)}
-.outcome{display:grid;gap:10px}
-.opt{display:flex;gap:14px;align-items:center;text-align:left;width:100%;min-height:64px;border:0;border-radius:18px;padding:14px 16px;background:var(--raise);cursor:pointer;transition:transform 160ms var(--out)}
-.opt:active{transform:scale(.98)}
-.opt i{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;color:var(--navy);font-weight:600}
-.opt small{display:block;color:var(--mute);font-size:13px}
-.banner{border-radius:18px;padding:16px;color:var(--navy)}
-.banner b{display:block;font-weight:500;font-size:17px}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
-.pair .lbl{font-size:13px;color:var(--mute);margin-bottom:4px}
-.pair .thumb{aspect-ratio:4/3;width:100%}
-.slot{aspect-ratio:4/3;border-radius:14px;border:1.5px dashed var(--line);display:grid;place-items:center;font-size:13px;color:var(--mute);text-align:center;padding:8px}
-</style>
-
-<style>
-.al{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 0;cursor:pointer;text-align:left}
-.logo{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:500 14px var(--mono);color:var(--navy)}
-.al .nm{flex:1}.al .nm b{display:block;font-weight:500}
-.al .nm small{color:var(--mute);font-size:13px}
-.al .rt{font:14px var(--mono);text-align:right;white-space:nowrap}
-.stars{color:var(--pink);letter-spacing:1px}
-.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.cmp .card{display:flex;flex-direction:column;gap:12px}
-.big{font-size:40px;font-weight:500;letter-spacing:-.02em;line-height:1}
-.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}
-.bar i{display:block;height:100%;border-radius:9px}
-.meter{font-size:13px;color:var(--mute)}
-.rate{display:flex;gap:4px}
-.rate button{width:44px;height:44px;border:0;background:none;font-size:28px;color:var(--line);cursor:pointer;transition:transform 120ms var(--out)}
-.rate button:active{transform:scale(.9)}
-.rate button.on{color:var(--pink)}
-.paper{background:var(--paper);color:var(--navy);border-radius:6px;padding:22px 18px;box-shadow:0 18px 40px -18px rgba(0,0,0,.6);border:1px solid var(--line)}
-.paper h3{font-size:24px;margin-bottom:4px}
-.paper .dl dt{color:#5b5d70}.paper .dl{font-size:14px;margin:14px 0}
-.paper p{font-size:15px;margin:0 0 14px}
-.paper .pl{font-size:12px;color:#5b5d70;margin-bottom:4px}
-.paper img{width:100%;border-radius:6px;display:block}
-.paper hr{border:0;border-top:1px dashed #b9b6a0;margin:14px 0}
-.scrim{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity 220ms ease}
-.scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;z-index:9;left:0;right:0;bottom:0;background:var(--sheetBg);color:var(--ink);border-radius:28px 28px 0 0;padding:10px 20px calc(28px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform 320ms var(--drawer);max-height:92vh;overflow-y:auto}
-.sheet.on{transform:none}
-@media(min-width:760px){
- .sheet:not(.lb){left:50%;right:auto;bottom:auto;top:50%;width:min(460px,92vw);border-radius:28px;padding:28px;opacity:0;transform:translate(-50%,-50%) scale(.96);transition:transform 220ms var(--out),opacity 180ms ease;pointer-events:none}
- .sheet:not(.lb).on{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
- .sheet:not(.lb) .grab{display:none}
-}
-.sheet .grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 18px}
-.sheet h2{font-size:22px;margin-bottom:6px}
-.sheet .stack{margin-top:18px}
-.sheet.lb{top:0;border-radius:0;background:#000;padding:0;display:flex;flex-direction:column;justify-content:center;align-items:center;max-height:none;transform:none;opacity:0;pointer-events:none;transition:opacity 200ms ease}
-.sheet.lb.on{opacity:1;pointer-events:auto}
-.sheet.lb img{width:min(100%,1000px);max-height:80vh;object-fit:contain;display:block}
-.sheet.lb .cap{padding:16px 20px;font:13px var(--mono);color:var(--mute)}
-.sheet.lb .x{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:22px;cursor:pointer}
-.toast{position:fixed;z-index:10;left:50%;width:min(420px,calc(100% - 32px));margin-left:calc(min(420px,calc(100% - 32px)) / -2);bottom:96px;background:var(--ink);color:var(--bg);border-radius:14px;padding:14px 16px;font-size:15px;opacity:0;transform:translateY(8px);transition:opacity 200ms var(--out),transform 200ms var(--out);pointer-events:none}
-.toast.on{opacity:1;transform:none}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-</style>
-
-<script>
-{
-const $=s=>document.querySelector(s);
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const C={green:'#51b385',pink:'#ee81a7',blue:'#a9bde3',purple:'#6e56ab',slate:'#7e9bad',red:'#c02931'};
-const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const fmtDate=d=>{if(!d)return '—';const[y,m,dd]=d.split('-').map(Number);return `${dd} ${MON[m-1]} ${y}`};
-const today=()=>{const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`};
-let uid=100;const nid=()=>'p'+(uid++);
-
-/* sample photo: a suitcase on the carousel, drawn as SVG */
-function shot(col,o={}){
-  const r=o.tilt||0,d=o.damage;
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.bg||'#46464d'}"/><stop offset="1" stop-color="#1d1d20"/></linearGradient></defs><rect width="400" height="300" fill="url(#g)"/>${Array.from({length:9},(_,i)=>`<rect x="${i*48-10}" y="232" width="44" height="68" fill="#2b2b30"/>`).join('')}<g transform="rotate(${r} 200 150)"><rect x="168" y="38" width="64" height="16" rx="8" fill="none" stroke="#111" stroke-width="7"/><rect x="128" y="50" width="144" height="186" rx="22" fill="${col}"/><rect x="128" y="50" width="144" height="186" rx="22" fill="#fff" opacity=".12" transform="translate(-6 -4)"/>${[156,184,212,240].map(x=>`<rect x="${x}" y="64" width="6" height="158" rx="3" fill="#000" opacity=".1"/>`).join('')}<circle cx="148" cy="248" r="10" fill="#111"/><circle cx="252" cy="248" r="10" fill="#111"/>${d?`<path d="M176 104l22 14-8 6 26 22" stroke="#2b1d22" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="232" cy="190" rx="22" ry="14" fill="#000" opacity=".22"/><path d="M150 170l30-10" stroke="#fff" stroke-width="2" opacity=".7"/>`:''}</g></svg>`;
-  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
-}
-const ph=(col,label,t,o)=>({id:nid(),src:shot(col,o),label,t});
-
-const AIR={
-  AC:{code:'AC',name:'Air Canada',col:C.red,rating:3.4,count:212,dot:null,site:'https://www.aircanada.com'},
-  DL:{code:'DL',name:'Delta Air Lines',col:C.blue,rating:4.1,count:388,dot:{rate:0.38,bags:153022,checked:40560183},site:'https://www.delta.com'},
-  UA:{code:'UA',name:'United Airlines',col:C.slate,rating:3.3,count:301,dot:{rate:0.66,bags:192191,checked:29253054},site:'https://www.united.com'},
-  AA:{code:'AA',name:'American Airlines',col:C.purple,rating:3.0,count:344,dot:{rate:0.73,bags:251976,checked:34541265},site:'https://www.aa.com'}
-};
-const PORTS=['Toronto Pearson (YYZ)','Vancouver (YVR)','Montréal–Trudeau (YUL)','Atlanta (ATL)','Chicago O’Hare (ORD)','New York JFK (JFK)'];
-const DESK=['arrivals level, beside carousel 4','baggage hall, past customs on the left','lower level, between carousels 6 and 7','arrivals level, opposite door B','baggage claim, near the oversize belt','lower level, beside carousel 2'];
-const PHONE={AC:'+1 (555) 010-2210',DL:'+1 (555) 010-3358',UA:'+1 (555) 010-4471',AA:'+1 (555) 010-5592'};
-
-const b1b=[ph(C.pink,'Front','06:12',{}),ph(C.pink,'Back','06:13',{tilt:-6,bg:'#55555c'})];
-const b2b=[ph(C.green,'Front','14:40',{}),ph(C.green,'Side','14:41',{tilt:5})];
-const S={
-  bags:[
-    {id:'b1',name:'Pink hard case',col:C.pink,airline:'AC',date:'2026-11-14',airport:'Vancouver (YVR)',flight:'AC 117',tag:'AC 482913',weight:'21.4 kg',notes:'Ribbon tied to the top handle.',before:b1b,after:[],outcome:null,draft:false},
-    {id:'b2',name:'Green spinner',col:C.green,airline:'DL',date:'2026-10-02',airport:'Atlanta (ATL)',flight:'DL 1592',tag:'DL 773104',weight:'19.0 kg',notes:'',before:b2b,after:[{...ph(C.green,'Front','21:05',{damage:true}),pair:b2b[0].id}],outcome:null,draft:false}
-  ],
-  stack:[{v:'home'}],q:'',filter:'all',aq:'',myRatings:{},
-  cmp:['AA','DL'],sel:new Set(),desc:'',pend:null,form:null,err:''
-};
-const bag=id=>S.bags.find(b=>b.id===id);
-const cur=()=>S.stack[S.stack.length-1];
-const status=b=>b.draft?'Draft':b.outcome==='good'?'Picked up, all good':b.outcome==='damage'?'Damage reported':b.outcome==='support'?'With baggage support':b.after.length?'Check pickup photos':'In transit';
-const avg=a=>{const m=S.myRatings[a.code];return m?((a.rating*a.count+m)/(a.count+1)):a.rating};
-const stars=n=>'★★★★★'.slice(0,Math.round(n))+'☆☆☆☆☆'.slice(0,5-Math.round(n));
-
-const back=label=>`<div class="top"><button class="backbtn" data-a="back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>${esc(label)}</button></div>`;
-const suitcase=`<svg viewBox="0 0 200 300" aria-hidden="true"><path d="M70 30V16a8 8 0 0 1 8-8h44a8 8 0 0 1 8 8v14h-12V20H82v10Z"/><rect x="8" y="30" width="184" height="236" rx="30"/><rect x="190" y="120" width="8" height="40" rx="4"/><rect x="34" y="262" width="18" height="30" rx="7"/><rect x="148" y="262" width="18" height="30" rx="7"/></svg>`;
-const thumb=(p,attrs='')=>`<button class="thumb" data-a="zoom" data-v="${p.id}" ${attrs}><img src="${p.src}" alt="${esc(p.label)} photo"><span class="tg">${esc(p.label)}</span></button>`;
-const allPhotos=b=>[...b.before,...b.after];
-const findPhoto=id=>{for(const b of S.bags){const p=allPhotos(b).find(x=>x.id===id);if(p)return{p,b}}return{}};
-
-const V={
-home(){
-  const airlines=[...new Set(S.bags.map(b=>b.airline))];
-  const list=S.bags.filter(b=>(S.filter==='all'||b.airline===S.filter)&&(b.name+' '+b.flight+' '+b.tag+' '+AIR[b.airline].name).toLowerCase().includes(S.q.toLowerCase()));
-  return `<section class="promo">
-  <div><h1 class="promo-h">Photograph your bag before you check it in</h1>
-  <p>If it comes back damaged, you’ll have photos that prove what it looked like when you handed it over.</p>
-  <button class="btn promo-b" data-a="go" data-v="doc">Document my bag</button></div>
-  <button class="promo-img" data-a="go" data-v="doc" tabindex="-1" aria-hidden="true"><img src="hero.webp" alt="" width="975" height="513"></button>
+    <div class="hero-bag">${suitcase}</div>
   </section>
-  <div class="listhead"><h2>My bags</h2><p class="sub">${S.bags.length} ${S.bags.length===1?'bag':'bags'} documented</p></div>
   <label class="search"><span class="vh">Search bags</span><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Search name, flight or tag" value="${esc(S.q)}"></label>
-  <div class="chips" role="group" aria-label="Filter by airline"><button class="chip" data-a="filter" data-v="all" aria-pressed="${S.filter==='all'}">All</button>${airlines.map(a=>`<button class="chip" data-a="filter" data-v="${a}" aria-pressed="${S.filter===a}">${esc(AIR[a].name)}</button>`).join('')}</div>
-  <div class="bags">${list.map(b=>`<button class="bag" style="color:${b.col}" data-a="go" data-v="record" data-id="${b.id}">${suitcase}<span class="in"><span class="st">${esc(status(b))}</span><b>${esc(b.name)}</b><span class="mono">${esc(b.flight)}<br>${fmtDate(b.date)}</span></span></button>`).join('')||`<p class="empty">${S.bags.length?'No bags match that search.':'No bags yet. Tap Document my bag before you check in.'}</p>`}</div>
+  <div class="chips bag-filters" role="group" aria-label="Filter by airline">
+    <button id="bag-filter-all" class="chip" data-a="filter" data-v="all" aria-pressed="${S.filter==='all'}">All</button>
+    ${airlines.length ? `<details class="bag-filter">
+      <summary id="bag-filter-toggle" class="chip">Filter${S.filter !== 'all' ? ` · ${esc(AIR[S.filter].name)}` : ''}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="bag-filter-options">${airlines.map(a=>`<button class="chip" data-a="filter" data-v="${a}" aria-pressed="${S.filter===a}">${esc(AIR[a].name)}</button>`).join('')}</div>
+    </details>` : ''}
+  </div>
+  <div class="bags">${list.map(b=>`<button class="bag" style="color:${b.col}" data-a="go" data-v="record" data-id="${b.id}">${suitcase}<span class="in"><span class="st">${esc(status(b))}</span><b>${esc(b.name)}</b><span class="mono">${esc(b.flight)}<br>${fmtDate(b.date)}</span></span></button>`).join('')||`<p class="empty">${S.bags.length?'No bags match that search.':'No bags yet. Document a bag before you check it in.'}</p>`}</div>
   <p class="note">The prototype starts with sample bags so you can try the flow. Anything you add or delete resets when you reload.</p>`;
-},
-record({id}){
-  const b=bag(id),a=AIR[b.airline],o=b.outcome;
-  const banner={good:[C.green,'Received in good condition','You confirmed this at pickup.'],damage:[C.pink,'Damage reported','Your report is ready to send to the airline.'],support:[C.blue,'Sent to baggage support',`Head to the ${a.name} desk at ${b.airport}.`]}[o];
-  return back('My bags')+`<h1 class="title">${esc(b.name)}</h1><p class="sub mono">${esc(b.tag)} · ${esc(b.weight)}</p>
+        },
+        record({ id }) {
+          const b = bag(id), a = AIR[b.airline], o = b.outcome;
+          const banner = { good: [C.green, 'Received in good condition', 'You confirmed this at pickup.'], damage: [C.pink, 'Damage reported', 'Your report is ready to send to the airline.'], support: [C.blue, 'Sent to baggage support', `Head to the ${a.name} desk at ${b.airport}.`] }[o];
+          return back('My bags') + `<h1 class="title">${esc(b.name)}</h1><p class="sub mono">${esc(b.tag)} · ${esc(b.weight)}</p>
   <div class="two"><div><section class="sec"><h2>Trip details <button class="link" data-a="go" data-v="doc" data-id="${b.id}">Edit details</button></h2>
-  <div class="card"><dl class="dl"><dt>Airline</dt><dd>${esc(a.name)}</dd><dt>Flight</dt><dd>${esc(b.flight)}</dd><dt>Date</dt><dd>${fmtDate(b.date)}</dd><dt>Arriving at</dt><dd>${esc(b.airport)}</dd>${b.notes?`<dt>Notes</dt><dd>${esc(b.notes)}</dd>`:''}</dl></div></section>
-  <section class="sec"><h2>Before check-in</h2><div class="thumbs">${b.before.map(p=>thumb(p)).join('')||'<p class="note">No photos yet.</p>'}</div></section>
+  <div class="card"><dl class="dl">${b.owner ? `<dt>Owner name</dt><dd>${esc(b.owner)}</dd>` : ''}${b.colour ? `<dt>Bag colour</dt><dd>${esc(b.colour)}</dd>` : ''}${b.special ? `<dt>Special baggage</dt><dd>${esc(b.baggageType || 'Yes')}</dd>` : ''}<dt>Airline</dt><dd>${esc(a.name)}</dd><dt>Flight</dt><dd>${esc(b.flight)}</dd><dt>Date</dt><dd>${fmtDate(b.date)}</dd><dt>Arriving at</dt><dd>${esc(b.airport)}</dd>${b.notes ? `<dt>Notes</dt><dd>${esc(b.notes)}</dd>` : ''}</dl></div></section>
+  <section class="sec"><h2>Before check-in</h2><div class="thumbs">${b.before.map(p => thumb(p)).join('') || '<p class="note">No photos yet.</p>'}</div></section>
   <section class="sec"><h2>At pickup <button class="link" data-a="go" data-v="compare" data-id="${b.id}">Compare photos</button></h2>
-  <div class="thumbs">${b.after.map(p=>thumb(p)).join('')}<button class="thumb add" data-a="go" data-v="addpick" data-id="${b.id}">Add pickup photo</button></div></section></div>
-  <aside class="side"><section class="sec"><h2>Pickup outcome</h2>${banner?`<div class="banner" style="background:${banner[0]}"><b>${banner[1]}</b>${banner[2]}</div><p><button class="link" data-a="reset" data-id="${b.id}">Change outcome</button></p>`:
-  `<div class="outcome"><button class="opt" data-a="good" data-id="${b.id}"><i style="background:${C.green}">✓</i><span>Received in good condition<small>Close this bag record</small></span></button>
+  <div class="thumbs">${b.after.map(p => thumb(p)).join('')}<button class="thumb add" data-a="go" data-v="addpick" data-id="${b.id}">Add pickup photo</button></div></section></div>
+  <aside class="side"><section class="sec"><h2>Pickup outcome</h2>${banner ? `<div class="banner" style="background:${banner[0]}"><b>${banner[1]}</b>${banner[2]}</div><p><button class="link" data-a="reset" data-id="${b.id}">Change outcome</button></p>` :
+              `<div class="outcome"><button class="opt" data-a="good" data-id="${b.id}"><i style="background:${C.green}">✓</i><span>Received in good condition<small>Close this bag record</small></span></button>
   <button class="opt" data-a="go" data-v="damage" data-id="${b.id}"><i style="background:${C.pink}">!</i><span>Report damage<small>Build a report from your photos</small></span></button>
   <button class="opt" data-a="support" data-id="${b.id}"><i style="background:${C.blue}">?</i><span>Bag didn’t arrive<small>Find ${esc(a.name)}’s baggage desk</small></span></button></div>`}
   <a class="link" href="${a.site}" target="_blank" rel="noopener">Open ${esc(a.name)} bag tracker ↗</a></section>
   <section class="sec"><button class="btn danger" data-a="del" data-id="${b.id}">Delete bag</button></section></aside></div>`;
-},
-doc({id}){
-  const b=id?bag(id):null;
-  if(!S.form||S.form.for!==(id||'new'))S.form={for:id||'new',photos:b?[...b.before]:[]};
-  const f=S.form.vals||b||{};
-  return back(b?b.name:'My bags')+`<h1 class="title">${b?'Edit details':'Document my bag'}</h1><p class="sub">Take photos before you hand the bag over. They’re your proof later.</p>
-  <form id="docf" novalidate>
-  <label class="field"><span>Bag name</span><input name="name" value="${esc(f.name)}" placeholder="e.g. Navy duffel"></label>
-  <label class="field"><span>Airline</span><select name="airline">${Object.values(AIR).map(a=>`<option value="${a.code}" ${f.airline===a.code?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>
-  <div class="row2"><label class="field"><span>Travel date</span><input type="date" name="date" value="${esc(f.date||today())}"></label><label class="field"><span>Flight</span><input name="flight" class="mono" value="${esc(f.flight)}" placeholder="AC 117"></label></div>
-  <label class="field"><span>Arrival airport</span><select name="airport">${PORTS.map(p=>`<option ${f.airport===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
-  <div class="row2"><label class="field"><span>Bag tag number</span><input name="tag" class="mono" value="${esc(f.tag)}" placeholder="AC 000000"></label><label class="field"><span>Weight</span><input name="weight" class="mono" value="${esc(f.weight)}" placeholder="21.0 kg"></label></div>
-  <label class="field"><span>Notes</span><textarea name="notes" placeholder="Anything that makes it easy to spot">${esc(f.notes)}</textarea></label>
-  <div class="sec" style="margin-top:8px"><h2>Before check-in photos</h2><div class="thumbs">${S.form.photos.map(p=>thumb(p)).join('')}<button type="button" class="thumb add" data-a="photo" data-v="form">Add photo</button></div></div>
-  ${S.err?`<p class="err sec">${esc(S.err)}</p>`:''}
-  <div class="stack sec"><button class="btn" type="submit">Save bag record</button><button class="btn ghost" type="button" data-a="draft">Save draft</button></div></form>`;
-},
-damage({id}){
-  const b=bag(id);
-  return back(b.name)+`<h1 class="title">Damage report</h1><p class="sub">Say what changed, then pick the photos that show it.</p>
+        },
+        doc({id}){
+          const b=id?bag(id):null;
+          if(!S.form||S.form.for!==(id||'new'))S.form={for:id||'new',photos:b?[...b.before]:[]};
+          const f=S.form.vals||b||{};
+          return back(b?b.name:'My bags')+`<h1 class="title">${b?'Edit details':'Document a bag'}</h1><p class="sub">Take photos before you hand the bag over. They’re your proof later.</p>
+          <form id="docf" novalidate>
+          <label class="field"><span>Owner name</span><input name="owner" value="${esc(f.owner)}" placeholder="e.g. Alex Chen"></label>
+          <label class="field"><span>Bag colour</span><input name="colour" value="${esc(f.colour)}" placeholder="e.g. Navy blue with orange trim"></label>
+          <label class="special-baggage-option"><input type="checkbox" name="special" data-a="special-baggage" aria-controls="special-baggage-type" ${f.special ? 'checked' : ''}>Special baggage</label>
+          <div id="special-baggage-type" ${f.special ? '' : 'hidden'}>
+            <label class="field"><span>Baggage type</span><input name="baggageType" value="${esc(f.baggageType)}" placeholder="e.g. Skis or snowboard"></label>
+          </div>
+          <label class="field"><span>Airline</span><select name="airline">${Object.values(AIR).map(a=>`<option value="${a.code}" ${f.airline===a.code?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>
+          <div class="row2"><label class="field"><span>Travel date</span><input type="date" name="date" value="${esc(f.date||today())}"></label><label class="field"><span>Flight</span><input name="flight" class="mono" value="${esc(f.flight)}" placeholder="AC 117"></label></div>
+          <label class="field"><span>Arrival airport</span><select name="airport">${PORTS.map(p=>`<option ${f.airport===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
+          <div class="row2"><label class="field"><span>Bag tag number</span><input name="tag" class="mono" value="${esc(f.tag)}" placeholder="AC 000000"></label><label class="field"><span>Weight</span><input name="weight" class="mono" value="${esc(f.weight)}" placeholder="21.0 kg"></label></div>
+          <label class="field"><span>Notes</span><textarea name="notes" placeholder="Anything that makes it easy to spot">${esc(f.notes)}</textarea></label>
+          <div class="sec" style="margin-top:8px"><h2>Before check-in photos</h2><div class="thumbs">${S.form.photos.map(p=>thumb(p)).join('')}<button type="button" class="thumb add" data-a="photo" data-v="form">Add photo</button></div></div>
+          ${S.err?`<p class="err sec">${esc(S.err)}</p>`:''}
+          <div class="stack sec"><button class="btn" type="submit">Save bag record</button><button class="btn ghost" type="button" data-a="draft">Save draft</button></div></form>`;
+        },
+        damage({ id }) {
+          const b = bag(id);
+          return back(b.name) + `<h1 class="title">Damage report</h1><p class="sub">Say what changed, then pick the photos that show it.</p>
   <label class="field"><span>What changed?</span><textarea id="desc" placeholder="e.g. Crack along the front shell, handle no longer locks">${esc(S.desc)}</textarea></label>
-  <div class="sec"><h2>Photos to include</h2>${b.after.length?`<div class="thumbs">${b.after.map(p=>`<button class="thumb ${S.sel.has(p.id)?'sel':''}" data-a="pick" data-v="${p.id}" aria-pressed="${S.sel.has(p.id)}"><img src="${p.src}" alt="${esc(p.label)} pickup photo"><span class="tg">${esc(p.label)}</span><span class="ck"></span></button>`).join('')}</div><p class="note">Each pickup photo goes in the report beside its before photo.</p>`:
-  `<div class="card">No pickup photos yet. <button class="link" data-a="go" data-v="addpick" data-id="${b.id}">Add a pickup photo</button></div>`}</div>
-  ${S.err?`<p class="err sec">${esc(S.err)}</p>`:''}
+  <div class="sec"><h2>Photos to include</h2>${b.after.length ? `<div class="thumbs">${b.after.map(p => `<button class="thumb ${S.sel.has(p.id) ? 'sel' : ''}" data-a="pick" data-v="${p.id}" aria-pressed="${S.sel.has(p.id)}"><img src="${p.src}" alt="${esc(p.label)} pickup photo"><span class="tg">${esc(p.label)}</span><span class="ck"></span></button>`).join('')}</div><p class="note">Each pickup photo goes in the report beside its before photo.</p>` :
+              `<div class="card">No pickup photos yet. <button class="link" data-a="go" data-v="addpick" data-id="${b.id}">Add a pickup photo</button></div>`}</div>
+  ${S.err ? `<p class="err sec">${esc(S.err)}</p>` : ''}
   <div class="sec"><button class="btn" data-a="preview" data-id="${b.id}">Preview report</button></div>`;
-},
-preview({id}){
-  const b=bag(id),a=AIR[b.airline],ps=b.after.filter(p=>S.sel.has(p.id));
-  return back('Edit report')+`<h1 class="title">Preview</h1><p class="sub">This is what the airline will see.</p>
+        },
+        preview({ id }) {
+          const b = bag(id), a = AIR[b.airline], ps = b.after.filter(p => S.sel.has(p.id));
+          return back('Edit report') + `<h1 class="title">Preview</h1><p class="sub">This is what the airline will see.</p>
   <article class="paper" id="paper"><h3>Baggage damage report</h3><div class="mono" style="font-size:13px">Prepared ${fmtDate(today())}</div>
   <dl class="dl"><dt>Passenger bag</dt><dd>${esc(b.name)}</dd><dt>Airline</dt><dd>${esc(a.name)}</dd><dt>Flight</dt><dd>${esc(b.flight)}, ${fmtDate(b.date)}</dd><dt>Arrival</dt><dd>${esc(b.airport)}</dd><dt>Bag tag</dt><dd>${esc(b.tag)}</dd><dt>Checked weight</dt><dd>${esc(b.weight)}</dd></dl>
   <hr><div class="pl">What changed</div><p>${esc(S.desc)}</p><hr>
-  ${ps.map(p=>{const bf=b.before.find(x=>x.id===p.pair);return `<div class="pair"><div><div class="pl">Before check-in${bf?', '+esc(bf.t):''}</div>${bf?`<img src="${bf.src}" alt="Before photo">`:'<div class="slot">No before photo paired</div>'}</div><div><div class="pl">At pickup, ${esc(p.t)}</div><img src="${p.src}" alt="Pickup photo"></div></div>`}).join('')}
+  ${ps.map(p => { const bf = b.before.find(x => x.id === p.pair); return `<div class="pair"><div><div class="pl">Before check-in${bf ? ', ' + esc(bf.t) : ''}</div>${bf ? `<img src="${bf.src}" alt="Before photo">` : '<div class="slot">No before photo paired</div>'}</div><div><div class="pl">At pickup, ${esc(p.t)}</div><img src="${p.src}" alt="Pickup photo"></div></div>` }).join('')}
   </article>
   <div class="stack sec"><button class="btn" data-a="copy" data-id="${b.id}">Copy report text</button><button class="btn ghost" data-a="go" data-v="claim" data-id="${a.code}">Submit on ${esc(a.name)}’s claim page</button></div>
   <p class="note">PDF download and sharing aren’t available in this preview; copying the text works.</p>`;
-},
-compare({id}){
-  const b=bag(id),used=new Set(b.after.map(p=>p.pair));
-  return back(b.name)+`<h1 class="title">Compare photos</h1><p class="sub">Before and after, side by side.</p>
-  ${b.after.map(p=>{const bf=b.before.find(x=>x.id===p.pair);return `<div class="pair"><div><div class="lbl">Before</div>${bf?thumb(bf):`<label class="field" style="margin:0"><span class="vh">Pair with</span><select data-a="pairsel" data-v="${p.id}" data-id="${b.id}"><option value="">Pair with…</option>${b.before.map(x=>`<option value="${x.id}">${esc(x.label)}, ${esc(x.t)}</option>`).join('')}</select></label>`}</div><div><div class="lbl">At pickup</div>${thumb(p)}</div></div>`}).join('')}
-  ${b.before.filter(x=>!used.has(x.id)).map(x=>`<div class="pair"><div><div class="lbl">Before</div>${thumb(x)}</div><div><div class="lbl">At pickup</div><button class="slot" style="width:100%;background:none;cursor:pointer" data-a="go" data-v="addpick" data-id="${b.id}" data-p="${x.id}">Add pickup photo</button></div></div>`).join('')}
-  ${!b.before.length&&!b.after.length?'<p class="card">No photos on this bag yet.</p>':''}`;
-},
-addpick({id,p}){
-  const b=bag(id);
-  if(!S.pend||S.pend.bag!==id)S.pend={bag:id,pair:p||(b.before[0]&&b.before[0].id)||'',photo:null};
-  return back(b.name)+`<h1 class="title">Add pickup photo</h1><p class="sub">Match the angle of a before photo so the difference is easy to see.</p>
+        },
+        compare({ id }) {
+          const b = bag(id), used = new Set(b.after.map(p => p.pair));
+          return back(b.name) + `<h1 class="title">Compare photos</h1><p class="sub">Before and after, side by side.</p>
+  ${b.after.map(p => { const bf = b.before.find(x => x.id === p.pair); return `<div class="pair"><div><div class="lbl">Before</div>${bf ? thumb(bf) : `<label class="field" style="margin:0"><span class="vh">Pair with</span><select data-a="pairsel" data-v="${p.id}" data-id="${b.id}"><option value="">Pair with…</option>${b.before.map(x => `<option value="${x.id}">${esc(x.label)}, ${esc(x.t)}</option>`).join('')}</select></label>`}</div><div><div class="lbl">At pickup</div>${thumb(p)}</div></div>` }).join('')}
+  ${b.before.filter(x => !used.has(x.id)).map(x => `<div class="pair"><div><div class="lbl">Before</div>${thumb(x)}</div><div><div class="lbl">At pickup</div><button class="slot" style="width:100%;background:none;cursor:pointer" data-a="go" data-v="addpick" data-id="${b.id}" data-p="${x.id}">Add pickup photo</button></div></div>`).join('')}
+  ${!b.before.length && !b.after.length ? '<p class="card">No photos on this bag yet.</p>' : ''}`;
+        },
+        addpick({ id, p }) {
+          const b = bag(id);
+          if (!S.pend || S.pend.bag !== id) S.pend = { bag: id, pair: p || (b.before[0] && b.before[0].id) || '', photo: null };
+          return back(b.name) + `<h1 class="title">Add pickup photo</h1><p class="sub">Match the angle of a before photo so the difference is easy to see.</p>
   <h2 style="font-size:18px;margin-bottom:10px">1. Pair with a before photo</h2>
-  <div class="thumbs">${b.before.map(x=>`<button class="thumb ${S.pend.pair===x.id?'sel':''}" data-a="pend" data-v="${x.id}" aria-pressed="${S.pend.pair===x.id}"><img src="${x.src}" alt="${esc(x.label)}"><span class="tg">${esc(x.label)}</span><span class="ck"></span></button>`).join('')}<button class="thumb add ${S.pend.pair===''?'sel':''}" data-a="pend" data-v="">No pair</button></div>
+  <div class="thumbs">${b.before.map(x => `<button class="thumb ${S.pend.pair === x.id ? 'sel' : ''}" data-a="pend" data-v="${x.id}" aria-pressed="${S.pend.pair === x.id}"><img src="${x.src}" alt="${esc(x.label)}"><span class="tg">${esc(x.label)}</span><span class="ck"></span></button>`).join('')}<button class="thumb add ${S.pend.pair === '' ? 'sel' : ''}" data-a="pend" data-v="">No pair</button></div>
   <h2 style="font-size:18px;margin:24px 0 10px">2. Take or choose a photo</h2>
-  ${S.pend.photo?`<div class="pair" style="grid-template-columns:1fr">${thumb(S.pend.photo)}</div><button class="link" data-a="photo" data-v="pend">Retake</button>`:`<button class="btn line" data-a="photo" data-v="pend">Take or choose photo</button>`}
-  <div class="sec"><button class="btn" data-a="savepick" ${S.pend.photo?'':'disabled'}>Save</button></div>`;
-},
-airlines(){
-  const q=S.aq.toLowerCase(),list=Object.values(AIR).filter(a=>(a.name+' '+a.code).toLowerCase().includes(q));
-  return `<h1 class="title">Airlines</h1><p class="sub">How each airline handles bags.</p>
+  ${S.pend.photo ? `<div class="pair" style="grid-template-columns:1fr">${thumb(S.pend.photo)}</div><button class="link" data-a="photo" data-v="pend">Retake</button>` : `<button class="btn line" data-a="photo" data-v="pend">Take or choose photo</button>`}
+  <div class="sec"><button class="btn" data-a="savepick" ${S.pend.photo ? '' : 'disabled'}>Save</button></div>`;
+        },
+        airlines() {
+          const q = S.aq.toLowerCase(), list = Object.values(AIR).filter(a => (a.name + ' ' + a.code).toLowerCase().includes(q));
+          return `<h1 class="title">Airlines</h1><p class="sub">How each airline handles bags.</p>
   <button class="btn" data-a="go" data-v="cmpair">Compare airlines</button>
   <label class="search"><span class="vh">Search airlines</span><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="aq" type="search" placeholder="Search by name or code" value="${esc(S.aq)}"></label>
-  ${list.map(a=>`<button class="al" data-a="go" data-v="profile" data-id="${a.code}"><span class="logo" style="background:${a.col}">${a.code}</span><span class="nm"><b>${esc(a.name)}</b><small>${a.dot?`${a.dot.rate} mishandled per 100 bags`:'Not in U.S. DOT figures'}</small></span><span class="rt"><span class="stars">★</span> ${avg(a).toFixed(1)}</span></button>`).join('')||'<p class="empty">No airline matches that name or code.</p>'}
+  ${list.map(a => `<button class="al" data-a="go" data-v="profile" data-id="${a.code}"><span class="logo" style="background:${a.col}">${a.code}</span><span class="nm"><b>${esc(a.name)}</b><small>${a.dot ? `${a.dot.rate} mishandled per 100 bags` : 'Not in U.S. DOT figures'}</small></span><span class="rt"><span class="stars">★</span> ${avg(a).toFixed(1)}</span></button>`).join('') || '<p class="empty">No airline matches that name or code.</p>'}
   <p class="note">Traveler ratings are sample data.</p>`;
-},
-cmpair(){
-  const [x,y]=S.cmp.map(c=>AIR[c]),max=0.8;
-  const col=a=>`<div class="card"><span class="logo" style="background:${a.col}">${a.code}</span><b style="font-weight:500">${esc(a.name)}</b>
+        },
+        cmpair() {
+          const [x, y] = S.cmp.map(c => AIR[c]), max = 0.8;
+          const col = a => `<div class="card"><span class="logo" style="background:${a.col}">${a.code}</span><b style="font-weight:500">${esc(a.name)}</b>
    <div><div class="meter">Traveler rating</div><div class="big">${avg(a).toFixed(1)}</div><div class="stars">${stars(avg(a))}</div></div>
-   <div><div class="meter">Mishandled per 100 bags</div>${a.dot?`<div class="big">${a.dot.rate}</div><div class="bar"><i style="width:${a.dot.rate/max*100}%;background:${a.col}"></i></div><div class="meter mono">${a.dot.bags.toLocaleString()} bags</div>`:`<div class="meter" style="color:var(--ink)">Not reported. DOT covers U.S. airlines only.</div>`}</div></div>`;
-  const sel=i=>`<label class="field" style="margin:0"><span>Airline ${i+1}</span><select data-a="cmpsel" data-v="${i}">${Object.values(AIR).map(a=>`<option value="${a.code}" ${S.cmp[i]===a.code?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>`;
-  return back('Airlines')+`<h1 class="title">Compare airlines</h1><p class="sub">Pick any two.</p>
+   <div><div class="meter">Mishandled per 100 bags</div>${a.dot ? `<div class="big">${a.dot.rate}</div><div class="bar"><i style="width:${a.dot.rate / max * 100}%;background:${a.col}"></i></div><div class="meter mono">${a.dot.bags.toLocaleString()} bags</div>` : `<div class="meter" style="color:var(--ink)">Not reported. DOT covers U.S. airlines only.</div>`}</div></div>`;
+          const sel = i => `<label class="field" style="margin:0"><span>Airline ${i + 1}</span><select data-a="cmpsel" data-v="${i}">${Object.values(AIR).map(a => `<option value="${a.code}" ${S.cmp[i] === a.code ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></label>`;
+          return back('Airlines') + `<h1 class="title">Compare airlines</h1><p class="sub">Pick any two.</p>
   <div class="row2" style="margin-bottom:14px">${sel(0)}${sel(1)}</div><div class="cmp">${col(x)}${col(y)}</div>
   <p class="note">Mishandled-bag figures: U.S. DOT, January–June 2026. Ratings are sample data. <button class="link" style="font-size:13px;min-height:0" data-a="go" data-v="dot">About these figures</button></p>`;
-},
-dot(){
-  const rows=Object.values(AIR).filter(a=>a.dot).sort((p,q)=>p.dot.rate-q.dot.rate);
-  return back('Compare')+`<h1 class="title">U.S. DOT baggage report</h1><p class="sub">Where the mishandled-bag figures come from.</p>
+        },
+        dot() {
+          const rows = Object.values(AIR).filter(a => a.dot).sort((p, q) => p.dot.rate - q.dot.rate);
+          return back('Compare') + `<h1 class="title">U.S. DOT baggage report</h1><p class="sub">Where the mishandled-bag figures come from.</p>
   <div class="card stack"><p style="margin:0">The U.S. Department of Transportation publishes an Air Travel Consumer Report every month. It counts bags that were lost, delayed, damaged or pilfered, per 100 bags checked.</p>
   <dl class="dl"><dt>Report</dt><dd>August 2026 edition</dd><dt>Period</dt><dd>Jan–Jun 2026</dd><dt>All 13 airlines</dt><dd>0.49 per 100</dd></dl></div>
-  <div class="sec">${rows.map(a=>`<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between"><span>${esc(a.name)}</span><span class="mono">${a.dot.rate}</span></div><div class="bar"><i style="width:${a.dot.rate/0.8*100}%;background:${a.col}"></i></div></div>`).join('')}</div>
+  <div class="sec">${rows.map(a => `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between"><span>${esc(a.name)}</span><span class="mono">${a.dot.rate}</span></div><div class="bar"><i style="width:${a.dot.rate / 0.8 * 100}%;background:${a.col}"></i></div></div>`).join('')}</div>
   <p class="note">Air Canada isn’t included: the report only covers U.S. airlines.</p>
   <a class="btn line sec" href="https://www.transportation.gov/individuals/aviation-consumer-protection/air-travel-consumer-reports" target="_blank" rel="noopener">Open the DOT reports ↗</a>`;
-},
-profile({id,port}){
-  const a=AIR[id],pi=port!=null?+port:0,mine=S.myRatings[id];
-  return back('Airlines')+`<div style="display:flex;gap:14px;align-items:center;margin-top:4px"><span class="logo" style="background:${a.col};width:56px;height:56px">${a.code}</span><h1 class="title" style="margin:0">${esc(a.name)}</h1></div>
-  <div class="two"><div><section class="sec"><h2>Baggage support</h2><label class="field"><span>Your arrival airport</span><select data-a="port" data-id="${id}">${PORTS.map((p,i)=>`<option value="${i}" ${i===pi?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
+        },
+        profile({ id, port }) {
+          const a = AIR[id], pi = port != null ? +port : 0, mine = S.myRatings[id];
+          return back('Airlines') + `<div style="display:flex;gap:14px;align-items:center;margin-top:4px"><span class="logo" style="background:${a.col};width:56px;height:56px">${a.code}</span><h1 class="title" style="margin:0">${esc(a.name)}</h1></div>
+  <div class="two"><div><section class="sec"><h2>Baggage support</h2><label class="field"><span>Your arrival airport</span><select data-a="port" data-id="${id}">${PORTS.map((p, i) => `<option value="${i}" ${i === pi ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></label>
   <div class="card"><b style="font-weight:500">Baggage service desk</b><p style="margin:4px 0 12px;color:var(--mute)">${esc(PORTS[pi])}, ${DESK[pi]}</p><b style="font-weight:500">Phone</b><p class="mono" style="margin:4px 0 0">${PHONE[id]}</p></div><p class="note">Desk locations and phone numbers are samples.</p></section></div>
-  <div class="side"><section class="sec"><h2>Traveler ratings</h2><div class="card" style="display:flex;align-items:center;gap:16px"><div class="big">${avg(a).toFixed(1)}</div><div><div class="stars">${stars(avg(a))}</div><div class="meter">${(a.count+(mine?1:0)).toLocaleString()} ratings for bag handling</div></div></div>
-  <div class="card sec" style="margin-top:12px"><b style="font-weight:500">${mine?'Your rating':'Rate their bag handling'}</b><div class="rate" role="group" aria-label="Your rating">${[1,2,3,4,5].map(n=>`<button class="${mine>=n?'on':''}" data-a="rate" data-v="${n}" data-id="${id}" aria-label="${n} star${n>1?'s':''}">★</button>`).join('')}</div>${mine?'<p class="note" style="margin:0">Thanks. Your rating is in the average above.</p>':''}</div></section>
+  <div class="side"><section class="sec"><h2>Traveler ratings</h2><div class="card" style="display:flex;align-items:center;gap:16px"><div class="big">${avg(a).toFixed(1)}</div><div><div class="stars">${stars(avg(a))}</div><div class="meter">${(a.count + (mine ? 1 : 0)).toLocaleString()} ratings for bag handling</div></div></div>
+  <div class="card sec" style="margin-top:12px"><b style="font-weight:500">${mine ? 'Your rating' : 'Rate their bag handling'}</b><div class="rate" role="group" aria-label="Your rating">${[1, 2, 3, 4, 5].map(n => `<button class="${mine >= n ? 'on' : ''}" data-a="rate" data-v="${n}" data-id="${id}" aria-label="${n} star${n > 1 ? 's' : ''}">★</button>`).join('')}</div>${mine ? '<p class="note" style="margin:0">Thanks. Your rating is in the average above.</p>' : ''}</div></section>
   <div class="sec"><button class="btn" data-a="go" data-v="claim" data-id="${id}">Go to ${esc(a.name)}’s claim page</button></div></div></div>`;
-},
-claim({id}){
-  const a=AIR[id];
-  return back('Back')+`<h1 class="title">File a claim with ${esc(a.name)}</h1><p class="sub">Claims are filed on the airline’s own website. Have these ready:</p>
+        },
+        claim({ id }) {
+          const a = AIR[id];
+          return back('Back') + `<h1 class="title">File a claim with ${esc(a.name)}</h1><p class="sub">Claims are filed on the airline’s own website. Have these ready:</p>
   <div class="card stack"><div>Your bag tag number</div><div>Your boarding pass or flight number</div><div>Your damage report and photos</div><div>Receipts for anything you had to replace</div></div>
   <a class="btn sec" href="${a.site}" target="_blank" rel="noopener">Open ${esc(a.name)} website ↗</a>
   <p class="note">Most airlines ask you to report damage within 7 days of getting your bag back.</p>`;
-}
-};
+        }
+      };
 
-let dir='in';
-function render(anim){
-  const c=cur(),sc=$('#screen');
-  const W={doc:'narrow',damage:'narrow',preview:'narrow',addpick:'narrow',dot:'narrow',claim:'narrow',compare:'mid',airlines:'mid',cmpair:'mid'};
-  const html=V[c.v](c);
-  sc.innerHTML=W[c.v]?`<div class="${W[c.v]}">${html}</div>`:html;
-  sc.classList.remove('in','back');
-  if(anim){window.scrollTo(0,0);void sc.offsetWidth;sc.classList.add(dir)}
-  const tab=['airlines','cmpair','dot','profile'].includes(c.v)||(c.v==='claim'&&S.stack[0].v==='airlines')?'airlines':'home';
-  $('#t-home').toggleAttribute('aria-current',tab==='home');$('#t-airlines').toggleAttribute('aria-current',tab==='airlines');
-  const df=$('#docf');if(df)df.addEventListener('submit',e=>{e.preventDefault();saveDoc(false)});
-}
-const go=(v,p={})=>{S.err='';dir='in';S.stack.push({v,...p});render(true)};
-const goBack=()=>{if(S.stack.length>1){S.err='';dir='back';S.stack.pop();render(true)}};
-const keepForm=()=>{const f=$('#docf');if(f&&S.form)S.form.vals=Object.fromEntries(new FormData(f))};
-let tt;const toast=(m,undo)=>{const t=$('#toast');t.innerHTML=esc(m)+(undo?'<button data-a="undo">Undo</button>':'');t.style.pointerEvents=undo?'auto':'none';t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{t.classList.remove('on');t.style.pointerEvents='none';S.deleted=null},undo?6000:2200)};
+      let dir = 'in';
+      function render(anim) {
+        const c = cur(), sc = $('#screen');
+        const W = { doc: 'narrow', damage: 'narrow', preview: 'narrow', addpick: 'narrow', dot: 'narrow', claim: 'narrow', compare: 'mid', airlines: 'mid', cmpair: 'mid' };
+        const html = V[c.v](c);
+        sc.innerHTML = W[c.v] ? `<div class="${W[c.v]}">${html}</div>` : html;
+        sc.classList.remove('in', 'back');
+        if (anim) { window.scrollTo(0, 0); void sc.offsetWidth; sc.classList.add(dir) }
+        const tab = ['airlines', 'cmpair', 'dot', 'profile'].includes(c.v) || (c.v === 'claim' && S.stack[0].v === 'airlines') ? 'airlines' : 'home';
+        $('#t-home').toggleAttribute('aria-current', tab === 'home'); $('#t-airlines').toggleAttribute('aria-current', tab === 'airlines');
+        const df = $('#docf'); if (df) df.addEventListener('submit', e => { e.preventDefault(); saveDoc(false) });
+      }
+      const go = (v, p = {}) => { S.err = ''; dir = 'in'; S.stack.push({ v, ...p }); render(true) };
+      const goBack = () => { if (S.stack.length > 1) { S.err = ''; dir = 'back'; S.stack.pop(); render(true) } };
+      const keepForm = () => { const f = $('#docf'); if (f && S.form) S.form.vals = Object.fromEntries(new FormData(f)) };
+      let tt; const toast = (m, undo) => { const t = $('#toast'); t.innerHTML = esc(m) + (undo ? '<button data-a="undo">Undo</button>' : ''); t.style.pointerEvents = undo ? 'auto' : 'none'; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => { t.classList.remove('on'); t.style.pointerEvents = 'none'; S.deleted = null }, undo ? 6000 : 2200) };
 
-function openSheet(html,lb){const s=$('#sheet');s.className='sheet'+(lb?' lb':'');s.innerHTML=(lb?'':'<div class="grab"></div>')+html;requestAnimationFrame(()=>{s.classList.add('on');$('#scrim').classList.add('on')});const f=s.querySelector('button');f&&f.focus()}
-function closeSheet(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on')}
+      function openSheet(html, lb) { const s = $('#sheet'); s.className = 'sheet' + (lb ? ' lb' : ''); s.innerHTML = (lb ? '' : '<div class="grab"></div>') + html; requestAnimationFrame(() => { s.classList.add('on'); $('#scrim').classList.add('on') }); const f = s.querySelector('button'); f && f.focus() }
+      function closeSheet() { $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on') }
 
-let photoTarget=null;
-function addPhoto(src){
-  const label=photoTarget==='form'?['Front','Back','Side','Top','Tag'][S.form.photos.length%5]:'Pickup';
-  const n=new Date(),t=`${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
-  const p={id:nid(),src,label,t};
-  if(photoTarget==='form')S.form.photos.push(p);else S.pend.photo=p;
-  closeSheet();render();
-}
-function saveDoc(draft){
-  const f=new FormData($('#docf')),v=Object.fromEntries(f);
-  if(!draft&&!v.name.trim()){S.form.vals=v;S.err='Add a bag name so you can find this record later.';render();return}
-  const id=S.form.for,base={name:v.name.trim()||'Untitled bag',airline:v.airline,date:v.date,airport:v.airport,flight:v.flight.trim().toUpperCase(),tag:v.tag.trim().toUpperCase(),weight:v.weight.trim(),notes:v.notes.trim(),before:S.form.photos,draft};
-  if(id==='new'){const cols=[C.blue,C.purple,C.slate,C.pink,C.green];S.bags.unshift({id:'b'+Date.now(),col:cols[S.bags.length%cols.length],after:[],outcome:null,...base});S.form=null;S.stack=[{v:'home'}];dir='back';render();toast(draft?'Draft saved':'Bag record saved')}
-  else{Object.assign(bag(id),base);S.form=null;goBack();toast(draft?'Draft saved':'Changes saved')}
-}
+      let photoTarget = null;
+      function addPhoto(src) {
+        const label = photoTarget === 'form' ? ['Front', 'Back', 'Side', 'Top', 'Tag'][S.form.photos.length % 5] : 'Pickup';
+        const n = new Date(), t = `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`;
+        const p = { id: nid(), src, label, t };
+        if (photoTarget === 'form') S.form.photos.push(p); else S.pend.photo = p;
+        closeSheet(); render();
+      }
+      function saveDoc(draft) {
+        const f = new FormData($('#docf')), v = Object.fromEntries(f);
+        const id = S.form.for;
+        const existing = bag(id);
+        const owner = v.owner.trim();
+        const base = {
+          name: owner || (existing && !existing.owner ? existing.name : 'Untitled bag'),
+          owner,
+          colour: v.colour.trim(),
+          special: Boolean(v.special),
+          baggageType: v.special ? v.baggageType.trim() : '',
+          airline: v.airline,
+          date: v.date,
+          airport: v.airport,
+          flight: v.flight.trim().toUpperCase(),
+          tag: v.tag.trim().toUpperCase(),
+          weight: v.weight.trim(),
+          notes: v.notes.trim(),
+          before: S.form.photos,
+          draft
+        };
+        if (id === 'new') { const cols = [C.blue, C.purple, C.slate, C.pink, C.green]; S.bags.unshift({ id: 'b' + Date.now(), col: cols[S.bags.length % cols.length], after: [], outcome: null, ...base }); S.form = null; S.stack = [{ v: 'home' }]; dir = 'back'; render(); toast(draft ? 'Draft saved' : 'Bag record saved') }
+        else { Object.assign(bag(id), base); S.form = null; goBack(); toast(draft ? 'Draft saved' : 'Changes saved') }
+      }
 
-document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-a]');if(!el)return;
-  const a=el.dataset.a,v=el.dataset.v,id=el.dataset.id;
-  if(el.tagName==='SELECT')return;
-  ({
-    go(){S.form=v==='doc'?null:S.form;if(v==='damage'){S.desc='';S.sel=new Set(bag(id).after.map(p=>p.id))}if(v==='addpick')S.pend=null;go(v,{id,p:el.dataset.p})},
-    back:goBack,
-    tab(){S.stack=[{v}];dir='in';render(true)},
-    filter(){S.filter=v;render()},
-    close:closeSheet,
-    zoom(){const{p,b}=findPhoto(v);if(!p)return;openSheet(`<button class="x" data-a="close" aria-label="Close">×</button><img src="${p.src}" alt="${esc(p.label)}"><div class="cap">${esc(b?b.name:'')}, ${esc(p.label)}, ${esc(p.t)}</div>`,true)},
-    photo(){keepForm();photoTarget=v;openSheet(`<h2>Add a photo</h2><p class="sub" style="margin:0">Get the whole bag in frame, in good light.</p><div class="stack"><label class="btn">Take photo<input class="vh" type="file" accept="image/*" capture="environment" data-a="file"></label><label class="btn ghost">Choose from library<input class="vh" type="file" accept="image/*" data-a="file"></label><button class="btn line" data-a="sample">Use a sample photo</button><button class="btn line" style="border:0" data-a="close">Cancel</button></div>`)},
-    sample(){const c=photoTarget==='form'?C.blue:(bag(S.pend.bag).col);addPhoto(shot(c,{tilt:Math.random()*10-5,damage:photoTarget!=='form'&&Math.random()>.5}))},
-    draft(){saveDoc(true)},
-    good(){openSheet(`<h2>Received in good condition?</h2><p class="sub" style="margin:0">This closes the bag record. You can change it later.</p><div class="stack"><button class="btn" style="background:${C.green}" data-a="confirmgood" data-id="${id}">Yes, all good</button><button class="btn ghost" data-a="close">Not yet</button></div>`)},
-    confirmgood(){bag(id).outcome='good';closeSheet();render();toast('Marked as received in good condition')},
-    support(){const b=bag(id);b.outcome='support';go('profile',{id:b.airline,port:Math.max(0,PORTS.indexOf(b.airport))})},
-    reset(){bag(id).outcome=null;render()},
-    pick(){S.desc=$('#desc').value;S.sel.has(v)?S.sel.delete(v):S.sel.add(v);render()},
-    preview(){S.desc=$('#desc').value.trim();if(!S.desc){S.err='Describe what changed before previewing.';render();return}if(!S.sel.size){S.err='Pick at least one pickup photo.';render();return}bag(id).outcome='damage';go('preview',{id})},
-    copy(){const t=$('#paper').innerText;navigator.clipboard.writeText(t).then(()=>toast('Report copied'),()=>toast('Copy isn’t allowed here. Select the text instead.'))},
-    pend(){S.pend.pair=v;render()},
-    savepick(){const b=bag(S.pend.bag);b.after.push({...S.pend.photo,pair:S.pend.pair||null});S.pend=null;goBack();toast('Pickup photo saved')},
-    rate(){S.myRatings[id]=+v;render();toast('Rating saved')},
-    mode(){const r=document.documentElement,m=r.dataset.mode==='light'?'dark':'light';r.dataset.mode=m;try{localStorage.setItem('bag-mode',m)}catch(e){}modeLabel()},
-    del(){const b=bag(id);openSheet(`<h2>Delete ${esc(b.name)}?</h2><p class="sub" style="margin:0">This removes the bag record and all its photos, including any damage report.</p><div class="stack"><button class="btn solid-red" data-a="confirmdel" data-id="${b.id}">Delete bag</button><button class="btn ghost" data-a="close">Keep bag</button></div>`)},
-    confirmdel(){const i=S.bags.findIndex(b=>b.id===id);S.deleted={bag:S.bags[i],i};S.bags.splice(i,1);closeSheet();S.stack=[{v:'home'}];dir='back';render(true);toast(`${S.deleted.bag.name} deleted`,true)},
-    undo(){if(!S.deleted)return;S.bags.splice(S.deleted.i,0,S.deleted.bag);const n=S.deleted.bag.name;S.deleted=null;if(cur().v==='home')render();toast(`${n} restored`)}
-  })[a]?.();
-});
-document.addEventListener('change',e=>{
-  const el=e.target;
-  if(el.dataset.a==='file'&&el.files[0]){const r=new FileReader();r.onload=()=>addPhoto(r.result);r.readAsDataURL(el.files[0])}
-  if(el.dataset.a==='cmpsel'){S.cmp[+el.dataset.v]=el.value;render()}
-  if(el.dataset.a==='port'){cur().port=el.value;render()}
-  if(el.dataset.a==='pairsel'&&el.value){const b=bag(el.dataset.id);b.after.find(p=>p.id===el.dataset.v).pair=el.value;render();toast('Photos paired')}
-});
-document.addEventListener('input',e=>{
-  if(e.target.id==='q'||e.target.id==='aq'){const k=e.target.id,pos=e.target.selectionStart;S[k]=e.target.value;render();const n=$('#'+k);n.focus();n.setSelectionRange(pos,pos)}
-});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
-function modeLabel(){$('#mode').setAttribute('aria-label',document.documentElement.dataset.mode==='light'?'Switch to dark mode':'Switch to light mode')}
-modeLabel();
-render(true);
-}
-</script>
+      document.addEventListener('click', e => {
+        const el = e.target.closest('[data-a]'); if (!el) return;
+        const a = el.dataset.a, v = el.dataset.v, id = el.dataset.id;
+        if (el.tagName === 'SELECT') return;
+        ({
+          go() { S.form = v === 'doc' ? null : S.form; if (v === 'damage') { S.desc = ''; S.sel = new Set(bag(id).after.map(p => p.id)) } if (v === 'addpick') S.pend = null; go(v, { id, p: el.dataset.p }) },
+          back: goBack,
+          tab() { S.stack = [{ v }]; dir = 'in'; render(true) },
+          filter() { S.filter = v; render(); $(v === 'all' ? '#bag-filter-all' : '#bag-filter-toggle').focus() },
+          close: closeSheet,
+          zoom() { const { p, b } = findPhoto(v); if (!p) return; openSheet(`<button class="x" data-a="close" aria-label="Close">×</button><img src="${p.src}" alt="${esc(p.label)}"><div class="cap">${esc(b ? b.name : '')}, ${esc(p.label)}, ${esc(p.t)}</div>`, true) },
+          photo() { keepForm(); photoTarget = v; openSheet(`<h2>Add a photo</h2><p class="sub" style="margin:0">Get the whole bag in frame, in good light.</p><div class="stack"><label class="btn">Take photo<input class="vh" type="file" accept="image/*" capture="environment" data-a="file"></label><label class="btn ghost">Choose from library<input class="vh" type="file" accept="image/*" data-a="file"></label><button class="btn line" data-a="sample">Use a sample photo</button><button class="btn line" style="border:0" data-a="close">Cancel</button></div>`) },
+          sample() { const c = photoTarget === 'form' ? C.blue : (bag(S.pend.bag).col); addPhoto(shot(c, { tilt: Math.random() * 10 - 5, damage: photoTarget !== 'form' && Math.random() > .5 })) },
+          draft() { saveDoc(true) },
+          good() { openSheet(`<h2>Received in good condition?</h2><p class="sub" style="margin:0">This closes the bag record. You can change it later.</p><div class="stack"><button class="btn" style="background:${C.green}" data-a="confirmgood" data-id="${id}">Yes, all good</button><button class="btn ghost" data-a="close">Not yet</button></div>`) },
+          confirmgood() { bag(id).outcome = 'good'; closeSheet(); render(); toast('Marked as received in good condition') },
+          support() { const b = bag(id); b.outcome = 'support'; go('profile', { id: b.airline, port: Math.max(0, PORTS.indexOf(b.airport)) }) },
+          reset() { bag(id).outcome = null; render() },
+          pick() { S.desc = $('#desc').value; S.sel.has(v) ? S.sel.delete(v) : S.sel.add(v); render() },
+          preview() { S.desc = $('#desc').value.trim(); if (!S.desc) { S.err = 'Describe what changed before previewing.'; render(); return } if (!S.sel.size) { S.err = 'Pick at least one pickup photo.'; render(); return } bag(id).outcome = 'damage'; go('preview', { id }) },
+          copy() { const t = $('#paper').innerText; navigator.clipboard.writeText(t).then(() => toast('Report copied'), () => toast('Copy isn’t allowed here. Select the text instead.')) },
+          pend() { S.pend.pair = v; render() },
+          savepick() { const b = bag(S.pend.bag); b.after.push({ ...S.pend.photo, pair: S.pend.pair || null }); S.pend = null; goBack(); toast('Pickup photo saved') },
+          rate() { S.myRatings[id] = +v; render(); toast('Rating saved') },
+          mode() { const r = document.documentElement, m = r.dataset.mode === 'light' ? 'dark' : 'light'; r.dataset.mode = m; try { localStorage.setItem('bag-mode', m) } catch (e) { } modeLabel() },
+          del() { const b = bag(id); openSheet(`<h2>Delete ${esc(b.name)}?</h2><p class="sub" style="margin:0">This removes the bag record and all its photos, including any damage report.</p><div class="stack"><button class="btn solid-red" data-a="confirmdel" data-id="${b.id}">Delete bag</button><button class="btn ghost" data-a="close">Keep bag</button></div>`) },
+          confirmdel() { const i = S.bags.findIndex(b => b.id === id); S.deleted = { bag: S.bags[i], i }; S.bags.splice(i, 1); closeSheet(); S.stack = [{ v: 'home' }]; dir = 'back'; render(true); toast(`${S.deleted.bag.name} deleted`, true) },
+          undo() { if (!S.deleted) return; S.bags.splice(S.deleted.i, 0, S.deleted.bag); const n = S.deleted.bag.name; S.deleted = null; if (cur().v === 'home') render(); toast(`${n} restored`) }
+        })[a]?.();
+      });
+      document.addEventListener('change', e => {
+        const el = e.target;
+        if (el.dataset.a === 'special-baggage') $('#special-baggage-type').hidden = !el.checked;
+        if (el.dataset.a === 'file' && el.files[0]) { const r = new FileReader(); r.onload = () => addPhoto(r.result); r.readAsDataURL(el.files[0]) }
+        if (el.dataset.a === 'cmpsel') { S.cmp[+el.dataset.v] = el.value; render() }
+        if (el.dataset.a === 'port') { cur().port = el.value; render() }
+        if (el.dataset.a === 'pairsel' && el.value) { const b = bag(el.dataset.id); b.after.find(p => p.id === el.dataset.v).pair = el.value; render(); toast('Photos paired') }
+      });
+      document.addEventListener('input', e => {
+        if (e.target.id === 'q' || e.target.id === 'aq') { const k = e.target.id, pos = e.target.selectionStart; S[k] = e.target.value; render(); const n = $('#' + k); n.focus(); n.setSelectionRange(pos, pos) }
+      });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet() });
+      function modeLabel() { $('#mode').setAttribute('aria-label', document.documentElement.dataset.mode === 'light' ? 'Switch to dark mode' : 'Switch to light mode') }
+      modeLabel();
+      render(true);
+    }
+  </script>
 </body>
+
 </html>
